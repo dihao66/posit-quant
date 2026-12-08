@@ -1,0 +1,1681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="x-content-type" content="presentation" />
+<meta name="x-presentation-version" content="1.0" />
+<meta name="x-presentation-indicator" content="deck-stage .slide" />
+<title>Quantitative Finance</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=JetBrains+Mono:wght@500;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./_shared/fonts.css">
+<link rel="stylesheet" href="./_shared/base.css">
+<style>
+/* ===================== B & W THEME ===================== */
+:root {
+  --bg: #000;
+  --bg-2: #0a0a0a;
+  --surface: #0a0a0a;
+  --surface-2: #141414;
+  --border: #2a2a2a;
+  --text-1: #f2f2f2;
+  --text-2: #b0b0b0;
+  --text-dim: #707070;
+  --accent: #ffffff;
+  --accent-2: #cccccc;
+  --good: #ffffff;
+  --warn: #999;
+  --bad: #555;
+}
+* { box-sizing: border-box; }
+html, body { background:#000; color:#fff; margin:0; padding:0; }
+.slide { background:#000 !important; color:#fff !important; }
+
+/* ===================== SPLIT LAYOUT ===================== */
+.slide.split {
+  display: grid;
+  grid-template-columns: 1fr 1px 1fr;
+  gap: 0;
+  padding: 0 !important;
+  overflow: hidden;
+  height: 100%;
+}
+.slide.split .left {
+  padding: clamp(32px, 2.8vw, 68px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  height: 100%;
+}
+.slide.split .right {
+  position: relative;
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+}
+.slide.split .divider-rule {
+  background: #333;
+  width: 1px;
+  height: 100%;
+}
+
+/* Canvas fills right side */
+.slide.split canvas.anim-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.slide.split .right-caption {
+  position: absolute;
+  bottom: clamp(10px, 0.9vw, 22px);
+  left: clamp(14px, 1.2vw, 28px);
+  font-size: clamp(10px, 0.8vw, 13px);
+  color: #888;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  font-family: 'IBM Plex Mono', monospace;
+}
+.slide.split .right-tag {
+  position: absolute;
+  top: clamp(10px, 0.9vw, 22px);
+  left: clamp(14px, 1.2vw, 28px);
+  font-size: clamp(10px, 0.8vw, 12px);
+  color: #555;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+/* ===================== FULLSCREEN EMBEDDED ANIMATION ===================== */
+.slide.embed-slide {
+  padding: 0 !important;
+  overflow: hidden;
+}
+.slide.embed-slide .embed-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #000;
+}
+
+/* ===================== RIGHT STACK — IMAGE + TEXT ROWS ===================== */
+.slide.split .right-stack {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  padding: clamp(20px, 1.6vw, 32px) clamp(22px, 1.8vw, 36px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 0.8vw, 16px);
+  justify-content: space-between;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.slide.split .right-row {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 0.9vw, 16px);
+  flex: 1;
+  min-height: 0;
+}
+.slide.split .right-row img {
+  width: clamp(70px, 9.5vw, 140px);
+  height: clamp(55px, 7vw, 105px);
+  object-fit: cover;
+  flex: 0 0 auto;
+  display: block;
+}
+.slide.split .right-row .rr-text {
+  flex: 1;
+  min-width: 0;
+}
+.slide.split .right-row .rr-title {
+  color: #fff;
+  font-size: clamp(18px, 1.6vw, 28px);
+  font-weight: 700;
+  font-family: 'IBM Plex Mono', monospace;
+  letter-spacing: .02em;
+  margin-bottom: clamp(4px, 0.4vw, 8px);
+}
+.slide.split .right-row .rr-desc {
+  color: #fff;
+  font-size: clamp(12px, 1.0vw, 17px);
+  line-height: 1.4;
+  letter-spacing: .01em;
+}
+
+/* ===================== NO BOXES — PURE TYPOGRAPHY ===================== */
+/* NO background, NO border, NO box-shadow anywhere on content */
+.slide.split .card,
+.slide.split .card-3d,
+.slide.split .formula-box,
+.slide.split .card-soft {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+.kicker {
+  font-size: clamp(10px, 0.85vw, 13px);
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: #666;
+  margin: 0 0 18px 0;
+  font-family: 'IBM Plex Mono', monospace;
+}
+.h1 { font-size: clamp(42px, 4.5vw, 88px); font-weight: 900; line-height: 1.02; letter-spacing: -.04em; margin: 0 0 16px; color:#fff; }
+.h2 { font-size: clamp(28px, 2.8vw, 56px); font-weight: 800; line-height: 1.08; letter-spacing: -.02em; margin: 0 0 14px; color:#fff; }
+.h3 { font-size: clamp(18px, 1.6vw, 30px); font-weight: 700; margin: 0 0 10px; color:#fff; }
+.h4 { font-size: clamp(14px, 1.15vw, 20px); font-weight: 600; margin: 0 0 6px; color:#fff; }
+.lede { font-size: clamp(13px, 1.1vw, 18px); color: #c0c0c0; margin: 0; max-width: 60ch; line-height: 1.5; }
+.dim2 { color: #999; font-size: clamp(11px, 0.9vw, 14px); line-height: 1.55; margin: 0 0 10px; }
+
+.accent { color: #fff; border-bottom: 2px solid #fff; padding-bottom: 2px; }
+.gradient-text {
+  background: linear-gradient(90deg, #fff, #888, #fff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  background-size: 200% 100%;
+  animation: kf-gradflow 4s linear infinite;
+}
+@keyframes kf-gradflow { to { background-position: 200% 0 } }
+
+.divider-accent {
+  height: 1px;
+  width: clamp(60px, 6vw, 120px);
+  background: #fff;
+  margin: clamp(12px, 1vw, 20px) 0;
+}
+
+.num {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: clamp(10px, 0.8vw, 13px);
+  color: #555;
+  letter-spacing: .15em;
+  margin-right: 14px;
+}
+
+/* Formula — no box, inline */
+.formula-line {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: clamp(13px, 1.1vw, 18px);
+  color: #e0e0e0;
+  padding: 14px 0;
+  border-top: 1px solid #222;
+  border-bottom: 1px solid #222;
+  margin: 18px 0;
+  line-height: 1.6;
+}
+
+/* Inline list */
+.tight-list { margin: 8px 0 0; padding: 0; list-style: none; }
+.tight-list li {
+  padding: 10px 0;
+  border-bottom: 1px solid #181818;
+  font-size: clamp(12px, 0.95vw, 15px);
+  color: #d0d0d0;
+  line-height: 1.5;
+}
+.tight-list li b { color: #fff; font-weight: 700; }
+.tight-list li .n { display: inline-block; color:#555; font-family: monospace; font-size: 11px; margin-right: 8px; }
+.n::after { content: ' —'; color: #444; margin-left: 2px; }
+
+/* Two columns of lists */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+
+/* ===================== ANIMATIONS ===================== */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(24px) } to { opacity: 1; transform: none } }
+@keyframes fadeDown { from { opacity: 0; transform: translateY(-20px) } to { opacity: 1; transform: none } }
+@keyframes riseIn { from { opacity: 0; transform: translateY(40px); filter: blur(8px) } to { opacity: 1; transform: none; filter: none } }
+@keyframes blurIn { from { opacity: 0; filter: blur(16px) } to { opacity: 1; filter: none } }
+.slide.active .anim-blur-in { animation: blurIn .9s var(--anim-ease, cubic-bezier(.4,0,.2,1)) both; }
+.slide.active .anim-rise-in { animation: riseIn .9s var(--anim-ease, cubic-bezier(.4,0,.2,1)) both; }
+.slide.active .anim-fade-up { animation: fadeUp .7s var(--anim-ease, cubic-bezier(.4,0,.2,1)) both; }
+.slide.active .anim-fade-down { animation: fadeDown .7s var(--anim-ease, cubic-bezier(.4,0,.2,1)) both; }
+.slide.active .stagger-item { animation: fadeUp .55s var(--anim-ease, cubic-bezier(.4,0,.2,1)) both; }
+.tech-table { width:100%; border-collapse:collapse; margin-top:clamp(10px,1.2vh,18px); font-size:clamp(12px,1vw,17px); }
+.tech-table th { text-align:left; font-weight:700; color:#fff; font-size:clamp(10px,.8vw,14px); letter-spacing:.04em; text-transform:uppercase; padding-bottom:clamp(5px,.6vh,9px); border-bottom:1px solid #555; }
+.tech-table td { padding:clamp(5px,.6vh,9px) clamp(8px,.8vw,14px) clamp(5px,.6vh,9px) 0; border-bottom:1px solid #222; color:#fff; font-weight:600; }
+.tech-table td:first-child { color:#fff; font-weight:800; white-space:nowrap; }
+.compact-rows { display:flex; flex-direction:column; gap:clamp(4px,.5vh,8px); }
+.compact-row { display:flex; align-items:center; gap:clamp(6px,.6vw,12px); padding:clamp(3px,.4vh,6px) 0; border-bottom:1px solid #1a1a1a; }
+.slide.active .stagger-item:nth-child(1) { animation-delay: .05s }
+.slide.active .stagger-item:nth-child(2) { animation-delay: .15s }
+.slide.active .stagger-item:nth-child(3) { animation-delay: .25s }
+.slide.active .stagger-item:nth-child(4) { animation-delay: .35s }
+.slide.active .stagger-item:nth-child(5) { animation-delay: .45s }
+.slide.active .stagger-item:nth-child(6) { animation-delay: .55s }
+.slide.active .stagger-item:nth-child(7) { animation-delay: .65s }
+.slide.active .stagger-item:nth-child(8) { animation-delay: .75s }
+
+/* ===================== TICKER STRIP ===================== */
+.ticker-strip {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 34px;
+  border-top: 1px solid #222;
+  border-bottom: 1px solid #222;
+  background: rgba(0,0,0,.6);
+  overflow: hidden;
+  pointer-events: none;
+}
+.ticker-strip .ticker-track {
+  display: flex;
+  gap: 30px;
+  align-items: center;
+  height: 100%;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  color: #ccc;
+  white-space: nowrap;
+  animation: tickerScroll 40s linear infinite;
+}
+.ticker-strip .ticker-track span { display:flex; align-items:center; gap:8px; }
+.ticker-strip .sym { color:#fff; font-weight:700; }
+.ticker-strip .up { color:#ddd; }
+.ticker-strip .dn { color:#666; }
+@keyframes tickerScroll { from { transform: translateX(0) } to { transform: translateX(-50%) } }
+
+/* ===================== NUMBER DISPLAY ===================== */
+.live-num {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: clamp(20px, 2vw, 34px);
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .02em;
+}
+
+/* ===================== SECTION DIVIDER SLIDE ===================== */
+.slide.divider-only {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 !important;
+  background:#000;
+}
+.slide.divider-only .divider-line {
+  width: clamp(60px, 8vw, 120px);
+  height: 1px;
+  background: #fff;
+  margin: clamp(20px, 2vw, 40px) 0;
+}
+.slide.divider-only .div-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: clamp(10px, 0.9vw, 14px);
+  letter-spacing: .4em;
+  color: #555;
+  text-transform: uppercase;
+}
+.slide.divider-only .div-title {
+  font-size: clamp(38px, 4.2vw, 80px);
+  font-weight: 900;
+  letter-spacing: -.03em;
+  color: #fff;
+  text-align: center;
+  line-height: 1.05;
+}
+</style>
+<script src="./_shared/echarts.min.js"></script>
+</head>
+<body>
+<deck-stage width="1920" height="1080">
+
+<!-- ============================================================
+     CANVAS ANIMATION ENGINE — mounted once, responds to slide.active
+     ============================================================ -->
+<script>
+/* ===== LIVE CANVAS ANIMATION ENGINE =====
+   Each slide declares data-anims="gbm|mc|greeks|ticker|binomial|vol|phi|empty".
+   The engine creates ONE persistent canvas inside .right and swaps animation types.
+*/
+(function(){
+  const engine = {
+    canvas: null, ctx: null, w: 0, h: 0, dpr: 1,
+    type: null, running: false, last: 0, rafId: null,
+    state: {},
+    slides: [],
+    currentIdx: -1,
+
+    // mount once both DOM + slides ready
+    init() {
+      this.slides = Array.from(document.querySelectorAll('.slide'));
+      // Find initial active slide
+      const initialIdx = this.slides.findIndex(s => s.classList.contains('active'));
+      if (initialIdx >= 0) this.mount(initialIdx);
+      // Watch for class changes via MutationObserver on deck-stage
+      const observer = new MutationObserver(muts => {
+        muts.forEach(m => {
+          if (m.type !== 'attributes' || m.attributeName !== 'class') return;
+          const slide = m.target;
+          if (!slide.classList.contains('slide')) return;
+          if (slide.classList.contains('active')) {
+            const idx = this.slides.indexOf(slide);
+            if (idx >= 0) this.mount(idx);
+          }
+        });
+      });
+      const deck = document.querySelector('deck-stage');
+      if (deck) {
+        this.slides.forEach(s => observer.observe(s, { attributes: true }));
+      }
+      // Also listen to go() invocations by polling active index
+      setInterval(() => {
+        const activeIdx = this.slides.findIndex(s => s.classList.contains('active'));
+        if (activeIdx >= 0 && activeIdx !== this.currentIdx) this.mount(activeIdx);
+      }, 100);
+      // Resize
+      window.addEventListener('resize', () => this.resize());
+    },
+
+    mount(idx) {
+      this.currentIdx = idx;
+      const slide = this.slides[idx];
+      if (!slide) return;
+      // Stop previous anim
+      if (this.rafId) { cancelAnimationFrame(this.rafId); this.rafId = null; }
+      this.running = false;
+      this.type = slide.getAttribute('data-anims') || 'empty';
+      // Unmount previous canvas
+      if (this.canvas) { this.canvas.remove(); this.canvas = null; this.ctx = null; }
+      if (this.type === 'empty') return;
+      // Mount canvas
+      const right = slide.querySelector('.right');
+      if (!right) return;
+      const cv = document.createElement('canvas');
+      cv.className = 'anim-canvas';
+      right.appendChild(cv);
+      this.canvas = cv;
+      this.ctx = cv.getContext('2d');
+      this.resize();
+      this.resetState();
+      this.running = true;
+      this.last = performance.now();
+      this.loop(this.last);
+    },
+
+    unmount() {
+      if (this.rafId) { cancelAnimationFrame(this.rafId); this.rafId = null; }
+      this.running = false;
+      if (this.canvas) { this.canvas.remove(); this.canvas = null; this.ctx = null; }
+    },
+
+    resize() {
+      if (!this.canvas || !this.canvas.parentElement) return;
+      const rect = this.canvas.parentElement.getBoundingClientRect();
+      this.w = rect.width;
+      this.h = rect.height;
+      this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.canvas.width = this.w * this.dpr;
+      this.canvas.height = this.h * this.dpr;
+      this.canvas.style.width = this.w + 'px';
+      this.canvas.style.height = this.h + 'px';
+      if (this.ctx) this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      if (this.running) this.resetState();
+    },
+
+    resetState() {
+      this.state = { t: 0 };
+      if (this.type === 'gbm') this.state = { price: 100, trail: [100], sigma: 0.02, drift: 0.0002, lastBig: 0 };
+      if (this.type === 'mc') {
+        const K = 10; // parallel paths
+        this.state = { paths: Array.from({length:K}, () => ({ s:100, trail:[100] })) };
+      }
+      if (this.type === 'greeks') this.state = { sliderS: 200, sliderK: 220, t: 0 };
+      if (this.type === 'ticker') {
+        this.state = { data: Array.from({length:8}, (_,i) => ({ sym:['AAPL','MSFT','GOOGL','AMZN','NVDA','TSLA','META','BRK'][i], price:100+Math.random()*200, chg:(Math.random()-0.5)*4 })) };
+      }
+      if (this.type === 'binomial') {
+        // build tree of depth 5
+        const depth = 5;
+        const u = 1.2, d = 0.8;
+        const tree = [];
+        for (let i = 0; i <= depth; i++) {
+          const row = [];
+          for (let j = 0; j <= i; j++) row.push(100 * Math.pow(u, i-j) * Math.pow(d, j));
+          tree.push(row);
+        }
+        this.state = { tree, depth, animRow: 0 };
+      }
+      if (this.type === 'vol') {
+        this.state = { x: 0, sigma: 0.30, S: 200, K: 220, T: 0.5, r: 0.01 };
+      }
+    },
+
+    loop(now) {
+      if (!this.running) return;
+      const dt = (now - this.last) / 1000;
+      this.last = now;
+      const fn = this['draw_' + this.type];
+      if (fn) fn.call(this, dt, now);
+      this.rafId = requestAnimationFrame(n => this.loop(n));
+    },
+
+    // ========= DRAW: GBM live random walk =========
+    draw_gbm(dt, now) {
+      const ctx = this.ctx, w = this.w, h = this.h;
+      ctx.clearRect(0, 0, w, h);
+      // Grid lines
+      ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 1;
+      for (let i = 0; i <= 6; i++) { const y = h * i / 6; ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke(); }
+      // Tick
+      const st = this.state;
+      const rnd = this._norm();
+      st.price += st.price * (st.drift + st.sigma * rnd);
+      st.trail.push(st.price);
+      if (st.trail.length > 300) st.trail.shift();
+      // Find range
+      const min = Math.min(...st.trail), max = Math.max(...st.trail);
+      const pad = (max-min)*0.1 || 1;
+      const rangeL = min-pad, rangeH = max+pad;
+      // Path
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.8; ctx.beginPath();
+      st.trail.forEach((v,i) => {
+        const x = (i / (st.trail.length-1)) * w;
+        const y = h - ((v-rangeL)/(rangeH-rangeL)) * h;
+        if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      });
+      ctx.stroke();
+      // Terminal dot
+      const lastX = w, lastY = h - ((st.price-rangeL)/(rangeH-rangeL)) * h;
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(lastX, lastY, 4, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#555';
+      ctx.font = '11px IBM Plex Mono';
+      ctx.fillText('LIVE SIMULATION', 20, 26);
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 16px IBM Plex Mono';
+      ctx.fillText('S(t) = £' + st.price.toFixed(2), 20, 48);
+      ctx.fillStyle = '#666'; ctx.font = '11px IBM Plex Mono';
+      ctx.fillText('GBM: μ=' + st.drift.toFixed(4) + '  σ=' + st.sigma.toFixed(2), 20, 64);
+    },
+
+    // ========= DRAW: Monte Carlo multiple paths =========
+    draw_mc(dt, now) {
+      const ctx = this.ctx, w = this.w, h = this.h;
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#555'; ctx.font = '11px IBM Plex Mono';
+      ctx.fillText('MONTE CARLO · 10 PARALLEL PATHS', 20, 26);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 14px IBM Plex Mono';
+      ctx.fillText('Geometric Brownian Motion', 20, 46);
+      const st = this.state;
+      // Advance paths
+      for (const p of st.paths) {
+        const rnd = this._norm();
+        p.s += p.s * (0.0002 + 0.025 * rnd);
+        p.trail.push(p.s);
+        if (p.trail.length > 260) p.trail.shift();
+      }
+      // Min/max across all
+      let min=Infinity, max=-Infinity;
+      for (const p of st.paths) { for (const v of p.trail) { if (v<min)min=v; if (v>max)max=v; } }
+      const pad = (max-min)*0.08 || 1;
+      const rangeL = min-pad, rangeH = max+pad;
+      // Draw all paths
+      ctx.lineWidth = 1;
+      st.paths.forEach((p, i) => {
+        const alpha = 0.35 + (i * 0.07);
+        ctx.strokeStyle = i === 0 ? '#fff' : `rgba(200,200,200,${alpha})`;
+        ctx.beginPath();
+        p.trail.forEach((v, idx) => {
+          const x = (idx / (p.trail.length-1)) * w;
+          const y = h - ((v-rangeL)/(rangeH-rangeL)) * h;
+          if (idx===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+        });
+        ctx.stroke();
+      });
+      // Terminal dots
+      st.paths.forEach(p => {
+        const v = p.trail[p.trail.length-1];
+        const y = h - ((v-rangeL)/(rangeH-rangeL)) * h;
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(w-4, y, 2.5, 0, Math.PI*2); ctx.fill();
+      });
+      const meanV = st.paths.reduce((a,p)=>a+p.trail[p.trail.length-1],0)/st.paths.length;
+      ctx.fillStyle = '#888'; ctx.font = '12px IBM Plex Mono';
+      ctx.fillText('Mean terminal: £' + meanV.toFixed(2), w-170, h-14);
+    },
+
+    // ========= DRAW: Greeks Sensitivity live =========
+    draw_greeks(dt, now) {
+      const ctx = this.ctx, w = this.w, h = this.h;
+      ctx.clearRect(0, 0, w, h);
+      const st = this.state;
+      // Slowly oscillate the "current" stock price
+      st.S = 200 + 30 * Math.sin(now * 0.0004);
+      const K = 220, r = 0.01, sigma = 0.30, T = 0.5;
+      const S = st.S;
+      // Compute d1, d2, N via approx
+      const nCdf = (x) => {
+        const a1=0.254829592,a2=-0.284496736,a3=1.421413741,a4=-1.453152027,a5=1.061405429,p=0.3275911;
+        const sign=x<0?-1:1,absX=Math.abs(x)/Math.sqrt(2);
+        const t=1.0/(1.0+p*absX),y=1.0-(((((a5*t+a4)*t)+a3)*t+a2)*t+a1)*t*Math.exp(-absX*absX);
+        return 0.5*(1.0+sign*y);
+      };
+      const d1 = (Math.log(S/K)+(r+0.5*sigma*sigma)*T)/(sigma*Math.sqrt(T));
+      const d2 = d1-sigma*Math.sqrt(T);
+      const Nd1 = nCdf(d1), Nd2 = nCdf(d2);
+      const V = S*Nd1 - K*Math.exp(-r*T)*Nd2;
+      // Greeks
+      const delta = Nd1;
+      const gamma = (Math.exp(-d1*d1/2)/(S*sigma*Math.sqrt(2*Math.PI*T)));
+      const theta = -(S*Math.exp(-d1*d1/2)*sigma)/(2*Math.sqrt(T)) - r*K*Math.exp(-r*T)*Nd2;
+      // Draw chart: option price vs S (frozen curve) + dot animating
+      const padding = 60;
+      const chartX = padding, chartY = padding + 30, chartW = w-2*padding, chartH = h-padding - (padding+30);
+      ctx.strokeStyle = '#222'; ctx.lineWidth = 1;
+      ctx.strokeRect(chartX, chartY, chartW, chartH);
+      // Curve
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.beginPath();
+      for (let s = 140; s <= 300; s += 2) {
+        const d1i = (Math.log(s/K)+(r+0.5*sigma*sigma)*T)/(sigma*Math.sqrt(T));
+        const d2i = d1i-sigma*Math.sqrt(T);
+        const vi = s*nCdf(d1i) - K*Math.exp(-r*T)*nCdf(d2i);
+        const x = chartX + ((s-140)/160)*chartW;
+        const y = chartY + chartH - ((vi+2)/(56+2))*chartH;
+        if (s===140) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      }
+      ctx.stroke();
+      // Anim dot on curve
+      const dotX = chartX + ((S-140)/160)*chartW;
+      const dotY = chartY + chartH - ((V+2)/(56+2))*chartH;
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(dotX, dotY, 5, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.2)';
+      ctx.beginPath(); ctx.arc(dotX, dotY, 12, 0, Math.PI*2); ctx.fill();
+      // Slider bar under
+      ctx.strokeStyle = '#444'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(chartX, h-24); ctx.lineTo(chartX+chartW, h-24); ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(dotX, h-24, 7, 0, Math.PI*2); ctx.fill();
+      // Labels
+      ctx.fillStyle = '#555'; ctx.font = '10px IBM Plex Mono';
+      ctx.fillText('S(t) animated ▸', chartX, 18);
+      ctx.fillText('OPTION PRICE V(S)', chartX+chartW-160, 18);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 28px IBM Plex Mono';
+      ctx.fillText('V = £' + V.toFixed(2), chartX, 64);
+      ctx.fillStyle = '#888'; ctx.font = '11px IBM Plex Mono';
+      ctx.fillText('S(t) = £' + S.toFixed(1), chartX, 84);
+      // Greeks column on right side
+      const rx = w-180, ry = 90;
+      ctx.font = '11px IBM Plex Mono';
+      const row = (label, val) => {
+        ctx.fillStyle = '#555'; ctx.fillText(label, rx, ry);
+        ctx.fillStyle = '#fff'; ctx.fillText(val, rx+80, ry);
+      };
+      row('Δ Delta', delta.toFixed(4));
+      row('Γ Gamma', gamma.toFixed(4));
+      row('Θ Theta', theta.toFixed(3));
+      row('V Value', V.toFixed(2));
+    },
+
+    // ========= DRAW: Binomial Tree =========
+    draw_binomial(dt, now) {
+      const ctx = this.ctx, w = this.w, h = this.h;
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#555'; ctx.font = '11px IBM Plex Mono';
+      ctx.fillText('BINOMIAL TREE — SAMPLE PATH', 20, 24);
+      // Draw grid of nodes
+      const st = this.state;
+      const rows = st.depth + 1;
+      const cols = st.depth + 1;
+      const padL = 100, padR = 40, padT = 60, padB = 40;
+      const gW = w - padL - padR, gH = h - padT - padB;
+      const spacingX = gW / (cols - 1);
+      const positions = [];
+      for (let i = 0; i < rows; i++) {
+        positions[i] = [];
+        for (let j = 0; j <= i; j++) {
+          const x = padL + i * spacingX;
+          const y = padT + (j - i/2) * (gH / Math.max(rows-1,1));
+          positions[i].push({ x, y, v: st.tree[i][j] });
+        }
+      }
+      // Edges — dim
+      ctx.strokeStyle = '#222'; ctx.lineWidth = 1;
+      for (let i = 0; i < rows-1; i++) {
+        for (let j = 0; j <= i; j++) {
+          ctx.beginPath();
+          ctx.moveTo(positions[i][j].x, positions[i][j].y);
+          ctx.lineTo(positions[i+1][j].x, positions[i+1][j].y);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(positions[i][j].x, positions[i][j].y);
+          ctx.lineTo(positions[i+1][j+1].x, positions[i+1][j+1].y);
+          ctx.stroke();
+        }
+      }
+      // Animated path — pick a random path and pulse it
+      if (now % 100 < 2) {
+        st.path = [];
+        let j = 0;
+        for (let i = 0; i < rows; i++) {
+          st.path.push(j);
+          if (i < rows-1 && Math.random() < 0.5) j++;
+        }
+      }
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      st.path.forEach((j, i) => {
+        const p = positions[i][j];
+        if (i===0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+      });
+      ctx.stroke();
+      // Node dots
+      positions.forEach(row => row.forEach(p => {
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI*2); ctx.fill();
+      }));
+      // Terminal value label
+      const lastJ = st.path[rows-1];
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 12px IBM Plex Mono';
+      ctx.fillText('End price: £' + st.tree[rows-1][lastJ].toFixed(2), 20, h-18);
+    },
+
+    // ========= DRAW: Volatility smile + live tickers =========
+    draw_vol(dt, now) {
+      const ctx = this.ctx, w = this.w, h = this.h;
+      ctx.clearRect(0, 0, w, h);
+      // Background bars (tickers) on left third
+      const tickers = [
+        { sym:'VIX', v: 18.45, chg: -0.5 },
+        { sym:'SPX', v: 5420.12, chg: +1.2 },
+        { sym:'DXY', v: 103.22, chg: -0.08 },
+        { sym:'BRENT', v: 78.45, chg: +0.9 },
+        { sym:'GOLD', v: 2650.30, chg: +0.35 },
+        { sym:'NVDA', v: 132.80, chg: +3.4 },
+        { sym:'TSLA', v: 248.11, chg: -1.8 },
+        { sym:'BTC', v: 41200, chg: -2.5 },
+      ];
+      // Oscillate prices slightly per tick
+      tickers.forEach(t => { t.v += (Math.random()-0.5)*0.02*t.v; });
+      // Draw ticker list
+      let y = 60;
+      ctx.font = '14px IBM Plex Mono';
+      tickers.forEach((t, i) => {
+        const rowH = 26;
+        ctx.fillStyle = '#222';
+        ctx.fillRect(20, y - 16, 320, rowH);
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 14px IBM Plex Mono';
+        ctx.fillText(t.sym, 30, y + 2);
+        ctx.fillStyle = '#ddd'; ctx.font = '14px IBM Plex Mono';
+        ctx.fillText(t.v.toFixed(t.v<100?2:2), 110, y + 2);
+        ctx.fillStyle = t.chg >= 0 ? '#fff' : '#666';
+        const arrow = t.chg >= 0 ? '▲' : '▼';
+        ctx.fillText(arrow + ' ' + Math.abs(t.chg).toFixed(2) + '%', 230, y + 2);
+        y += rowH + 6;
+      });
+      ctx.fillStyle = '#555'; ctx.font = '11px IBM Plex Mono';
+      ctx.fillText('LIVE TICKER FEED', 20, 26);
+
+      // Volatility smile on right 2/3
+      const cw = w - 360, cx = 360 + 30;
+      const cy = 50, ch = h - 100;
+      ctx.fillStyle = '#444'; ctx.font = '11px IBM Plex Mono';
+      ctx.fillText('IMPLIED VOLATILITY SMILE', cx, 26);
+      ctx.strokeStyle = '#222'; ctx.lineWidth = 1;
+      ctx.strokeRect(cx, cy, cw, ch);
+      // Draw smile curve (U-shaped)
+      const strikes = [], vols = [];
+      const K0 = 200, vol0 = 0.28;
+      for (let k = 140; k <= 260; k += 5) {
+        const dist = Math.abs(k - K0) / K0;
+        const vol = vol0 + 0.10 * Math.pow(dist, 1.2);
+        strikes.push(k); vols.push(vol);
+      }
+      // Animate: one point slowly oscillates
+      const animIdx = Math.floor(((now/20) % vols.length));
+      // Scale
+      const xScale = cw / 120;
+      const yScale = ch / 0.25; // vol range 0.28..0.38
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      strikes.forEach((k, i) => {
+        const x = cx + (k - 140) * xScale;
+        const y = cy + ch - (vols[i] - 0.27) * yScale;
+        if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      });
+      ctx.stroke();
+      // Animating highlight point
+      {
+        const k = strikes[animIdx], v = vols[animIdx];
+        const x = cx + (k - 140) * xScale;
+        const y = cy + ch - (v - 0.27) * yScale;
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,.2)';
+        ctx.beginPath(); ctx.arc(x, y, 12, 0, Math.PI*2); ctx.fill();
+      }
+      // X axis labels
+      ctx.fillStyle = '#555'; ctx.font = '10px IBM Plex Mono';
+      ctx.fillText('STRIKE K', cx + cw/2 - 30, cy + ch + 18);
+      ctx.fillText('140', cx, cy + ch + 18);
+      ctx.fillText('260', cx + cw - 20, cy + ch + 18);
+      ctx.fillText('σ', cx - 18, cy + 10);
+    },
+
+    // ========= DRAW: Live ticker feed =========
+    draw_ticker(dt, now) {
+      const ctx = this.ctx, w = this.w, h = this.h;
+      ctx.clearRect(0, 0, w, h);
+      const st = this.state;
+      // Oscillate every tick
+      st.data.forEach(t => {
+        const delta = (Math.random() - 0.5) * 0.015 * t.price;
+        t.price += delta;
+        t.chg = (t.chg * 0.92) + (delta / t.price * 100) * 0.08;
+      });
+      // Title
+      ctx.fillStyle = '#555'; ctx.font = '11px IBM Plex Mono';
+      ctx.fillText('LIVE TICKER FEED', 20, 26);
+      // Header row
+      let y = 56;
+      ctx.fillStyle = '#555'; ctx.font = '10px IBM Plex Mono';
+      ctx.fillText('SYMBOL', 20, y);
+      ctx.fillText('PRICE', w * 0.42, y);
+      ctx.fillText('CHANGE', w * 0.72, y);
+      // Divider line
+      ctx.strokeStyle = '#222'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(20, y + 8); ctx.lineTo(w - 20, y + 8); ctx.stroke();
+      y += 26;
+      // Data rows
+      st.data.forEach((t, i) => {
+        const rowH = 32;
+        // Alternate row bg
+        if (i % 2 === 0) { ctx.fillStyle = '#0a0a0a'; ctx.fillRect(20, y - 16, w - 40, rowH); }
+        // Symbol
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 14px IBM Plex Mono';
+        ctx.fillText(t.sym, 20, y + 2);
+        // Price
+        ctx.fillStyle = '#ddd'; ctx.font = '14px IBM Plex Mono';
+        ctx.fillText('£' + t.price.toFixed(2), w * 0.42, y + 2);
+        // Change with arrow
+        ctx.fillStyle = t.chg >= 0 ? '#fff' : '#666';
+        const arrow = t.chg >= 0 ? '▲' : '▼';
+        ctx.fillText(arrow + ' ' + Math.abs(t.chg).toFixed(2) + '%', w * 0.72, y + 2);
+        y += rowH + 4;
+      });
+      // Footer
+      ctx.fillStyle = '#444'; ctx.font = '10px IBM Plex Mono';
+      ctx.fillText('Real-time simulation · feeds update every frame', 20, h - 16);
+    },
+
+    _norm() {
+      // Box-Muller
+      let u = 0, v = 0;
+      while (u === 0) u = Math.random();
+      while (v === 0) v = Math.random();
+      return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+    }
+  };
+
+  window.__canvasEngine = engine;
+  // Wait for deck-stage + slides to exist
+  function waitForDeck() {
+    if (document.querySelector('deck-stage') && document.querySelectorAll('.slide').length) {
+      engine.init();
+    } else {
+      setTimeout(waitForDeck, 100);
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', waitForDeck);
+  else waitForDeck();
+})();
+</script>
+
+<!-- =============================================================
+     SLIDE 1 — COVER (full-screen, no split, Canvas GBM in background)
+     ============================================================= -->
+<section class="slide split" data-deck-label="Cover" data-anims="empty" style="padding:0">
+  <div class="left">
+    <p class="kicker anim-blur-in" data-anim="blur-in">From Quantitative Finance For Dummies · Steve Bell</p>
+    <h1 class="h1 anim-rise-in" data-anim="rise-in">Quantitative<br>Finance</h1>
+    <h2 class="h2 anim-rise-in" data-anim="rise-in" style="margin-top:-4px"><span class="gradient-text">Numbers That Move Markets</span></h2>
+    <div class="divider-accent anim-fade-up" data-anim="fade-up"></div>
+    <p class="lede anim-fade-up" data-anim="fade-up">Applying mathematics and statistics to price contracts, manage risk, and improve trade management. A guided tour from the basics to real-world option pricing.</p>
+    <p class="dim2 anim-fade-up" data-anim="fade-up" style="margin-top:32px">2026 · Finance 101</p>
+  </div>
+  <div class="divider-rule"></div>
+  <div class="right">
+    <svg id="cover-market" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet" style="position:absolute;inset:0;width:100%;height:100%;display:block;background:#0f2a43" role="img" aria-label="Market motion animation" tabindex="0"></svg>
+  </div>
+</section>
+
+<!-- =============================================================
+     SLIDE 2 — DIVIDER
+     ============================================================= -->
+<section class="slide divider-only" data-deck-label="Divider 1" data-anims="empty">
+  <div class="div-label">Section · 01</div>
+  <div class="divider-line"></div>
+  <div class="div-title anim-rise-in" data-anim="rise-in">What Is<br><span class="gradient-text">Quantitative Finance</span>?</div>
+</section>
+
+<!-- =============================================================
+     SLIDE 4 — DEFINITION
+     ============================================================= -->
+<section class="slide split" data-deck-label="Defining the Field" data-anims="empty">
+  <div class="left">
+    <p class="kicker" data-anim="fade-down">The Core Definition</p>
+    <h2 class="h2" data-anim="rise-in">Quantitative finance is the application of mathematics — especially probability theory — to financial markets.</h2>
+    <p class="dim2" style="margin-top:16px">It's used most effectively to focus on the most frequently traded contracts — stocks, bonds, options, futures — rather than real estate or life insurance. The basis is empirical observation of prices, exchange rates, and interest rates, rather than purely economic theory.</p>
+    <div class="formula-line anim-fade-up" data-anim="fade-up">Quant Finance = Mathematics × Statistics × Financial Markets</div>
+    <h3 class="h3" style="margin-top:14px">Three Core Activities</h3>
+    <div class="stagger-item"><span class="n">01</span><b>Pricing</b><p class="dim2">Fair values for options, swaps, derivatives using price statistics.</p></div>
+    <div class="stagger-item"><span class="n">02</span><b>Managing Risk</b><p class="dim2">Controlling portfolio volatility via hedging, diversification, and risk measurement.</p></div>
+    <div class="stagger-item"><span class="n">03</span><b>Trading &amp; Algorithms</b><p class="dim2">Automated trading strategies, statistical arbitrage, HFT.</p></div>
+  </div>
+  <div class="divider-rule"></div>
+  <div class="right">
+    <div class="right-stack">
+      <div class="right-row anim-fade-up" data-anim="fade-up">
+        <img src="./images/algorithmic.jpg" alt="">
+        <div class="rr-text">
+          <div class="rr-title">Algorithmic Trading</div>
+          <div class="rr-desc">Build algorithms that automatically buy and sell stocks, currencies, or cryptocurrencies based on mathematical models.</div>
+        </div>
+      </div>
+      <div class="right-row anim-fade-up" data-anim="fade-up">
+        <img src="./images/prediction.jpg" alt="">
+        <div class="rr-text">
+          <div class="rr-title">Financial Prediction</div>
+          <div class="rr-desc">Use historical data, statistics, and machine learning to estimate future market movements.</div>
+        </div>
+      </div>
+      <div class="right-row anim-fade-up" data-anim="fade-up">
+        <img src="./images/risk.jpg" alt="">
+        <div class="rr-text">
+          <div class="rr-title">Risk Management</div>
+          <div class="rr-desc">Calculate the probability of financial losses and develop strategies to minimize them.</div>
+        </div>
+      </div>
+      <div class="right-row anim-fade-up" data-anim="fade-up">
+        <img src="./images/modeling.jpg" alt="">
+        <div class="rr-text">
+          <div class="rr-title">Financial Modeling</div>
+          <div class="rr-desc">Create mathematical models to calculate stock prices, derivatives, options, and other financial instruments.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =============================================================
+     SLIDE 5 — WHERE IT FITS
+     ============================================================= -->
+<section class="slide split" data-deck-label="Where It Fits" data-anims="empty">
+  <div class="left">
+    <p class="kicker" data-anim="fade-down">Where It Fits</p>
+    <h2 class="h2" data-anim="rise-in">Quant Finance is not a silo — it is the mathematical core that powers modern finance.</h2>
+    <p class="dim2" style="margin-top:14px">Every major finance discipline uses quant tools. What makes quant unique is that it is the only field built entirely from probability, statistics, and stochastic calculus — then applied as a toolkit across every other domain.</p>
+    <h3 class="h3" style="margin-top:22px">How it sits among other finance fields</h3>
+    <div class="stagger-item" style="margin-top:10px"><span class="n">01</span><b>Corporate Finance</b><p class="dim2">DCF valuation, capital structure, scenario analysis — quant models underpin every valuation.</p></div>
+    <div class="stagger-item"><span class="n">02</span><b>Investment Banking</b><p class="dim2">The quant desk prices derivatives, builds deal models, structures complex products.</p></div>
+    <div class="stagger-item"><span class="n">03</span><b>Asset Management</b><p class="dim2">Mean-Variance Optimisation, factor investing, risk parity — quant is the portfolio engine.</p></div>
+    <div class="stagger-item"><span class="n">04</span><b>Risk Management</b><p class="dim2">VaR, expected shortfall, stress testing, Monte Carlo — quant is the entire discipline here.</p></div>
+    <div class="stagger-item"><span class="n">05</span><b>Trading &amp; Execution</b><p class="dim2">Algorithmic trading, HFT, statistical arbitrage — pure quant, no economics background needed.</p></div>
+    <div class="stagger-item"><span class="n">06</span><b>Behavioral Finance</b><p class="dim2">Uses quant methods to measure and model human biases hidden in market data.</p></div>
+    <div class="stagger-item" style="border-top:1px solid #555;padding-top:18px;margin-top:14px">
+      <span class="n" style="color:#fff;font-weight:700;font-size:14px">→</span>
+      <b style="color:#fff;font-size:clamp(16px,1.5vw,26px);font-weight:800;letter-spacing:.01em;line-height:1.3">Quant Finance = the mathematical toolkit shared by all of these.</b>
+    </div>
+  </div>
+  <div class="divider-rule"></div>
+  <div class="right">
+    <svg id="core-market" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet" style="position:absolute;inset:0;width:100%;height:100%;display:block;background:#0f2a43" role="img" aria-label="Quant core animation" tabindex="0"></svg>
+  </div>
+</section>
+
+<!-- =============================================================
+     NEW SLIDE — AI × QUANT FINANCE
+     ============================================================= -->
+<section class="slide split" data-deck-label="AI × Quant" data-anims="empty">
+  <div class="left">
+    <p class="kicker" data-anim="fade-down">AI × Quantitative Finance</p>
+    <h2 class="h2" data-anim="rise-in">How does AI relate to quantitative finance?</h2>
+    <p class="dim2" style="margin-top:14px">This is where things get particularly interesting. AI and quantitative finance overlap in several high-impact areas.</p>
+    <div class="stagger-item" style="margin-top:18px"><span class="n">01</span><b>Machine Learning</b><p class="dim2">Predicting market trends using historical financial data.</p></div>
+    <div class="stagger-item"><span class="n">02</span><b>Deep Learning</b><p class="dim2">Identifying complex, non-linear patterns hidden in financial markets.</p></div>
+    <div class="stagger-item"><span class="n">03</span><b>Reinforcement Learning</b><p class="dim2">Training autonomous agents to make trading decisions in live markets.</p></div>
+    <div class="stagger-item"><span class="n">04</span><b>Large Language Models</b><p class="dim2">Analyzing financial reports, news, and real-time market sentiment.</p></div>
+    <div class="stagger-item"><span class="n">05</span><b>AI Agents</b><p class="dim2">Automating financial research, data pipelines, and portfolio management end-to-end.</p></div>
+  </div>
+  <div class="divider-rule"></div>
+  <div class="right">
+    <svg id="ai-market" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet" style="position:absolute;inset:0;width:100%;height:100%;display:block;background:#0a0a14" role="img" aria-label="Quant meets AI animation" tabindex="0"></svg>
+  </div>
+</section>
+
+<!-- =============================================================
+     SLIDE 7 — DIVIDER — WHO
+     ============================================================= -->
+<section class="slide divider-only" data-deck-label="Divider 2" data-anims="empty">
+  <div class="div-label">Section · 02</div>
+  <div class="divider-line"></div>
+  <div class="div-title anim-rise-in" data-anim="rise-in">Who Uses<br><span class="gradient-text">Quant Finance</span>?</div>
+</section>
+
+<!-- =============================================================
+     SLIDE 6 — MARKET PARTICIPANTS
+     ============================================================= -->
+<section class="slide split" data-deck-label="Market Participants" data-anims="empty">
+  <div class="left">
+    <p class="kicker" data-anim="fade-down">Market Participants</p>
+    <h2 class="h2" data-anim="rise-in">The People Behind the Numbers</h2>
+    <div class="stagger-item"><span class="n">01</span><b>Investment Banks</b><p class="dim2">Price and trade options, swaps, derivatives. Goldman Sachs · JPMorgan · Morgan Stanley.</p></div>
+    <div class="stagger-item"><span class="n">02</span><b>Hedge Funds</b><p class="dim2">Trading strategies, product structuring. Renaissance Technologies · Two Sigma.</p></div>
+    <div class="stagger-item"><span class="n">03</span><b>Insurance Companies</b><p class="dim2">Derivative portfolios, risk balancing. AIG · Prudential · Berkshire Hathaway.</p></div>
+    <div class="stagger-item"><span class="n">04</span><b>Retail &amp; Commercial Banks</b><p class="dim2">Interest rate risk, FX, loans. Bank of America · HSBC · Wells Fargo.</p></div>
+    <div class="stagger-item"><span class="n">05</span><b>Investment Managers</b><p class="dim2">Modern Portfolio Theory — boost returns, cut risk. Vanguard · BlackRock · Fidelity.</p></div>
+    <div class="stagger-item"><span class="n">06</span><b>Electronic Traders</b><p class="dim2">Algorithmic HFT systems. Citadel Securities · Virtu Financial.</p></div>
+  </div>
+  <div class="divider-rule"></div>
+  <div class="right">
+    <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=diverse+group+of+finance+professionals+working+together+in+modern+trading+floor%2C+analysts+traders+quants+from+different+backgrounds+and+ethnicities%2C+laptops+monitors+charts%2C+collaborative+atmosphere%2C+professional+photography%2C+cinematic+lighting&image_size=landscape_4_3" alt="Diverse finance professionals" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block">
+  </div>
+</section>
+
+<!-- =============================================================
+     SLIDE 8 — TECH + MATH COMBINED
+     ============================================================= -->
+<section class="slide split" data-deck-label="Tech & Math" data-anims="empty">
+  <div class="left">
+    <p class="kicker" data-anim="fade-down">03 · Mathematics</p>
+    <h2 class="h2" data-anim="rise-in">What mathematics do<br>you need?</h2>
+    <div class="stagger-item" style="margin-top:10px"><span class="n">01</span><b>Linear Algebra</b></div>
+    <div class="stagger-item"><span class="n">02</span><b>Probability &amp; Statistics</b></div>
+    <div class="stagger-item"><span class="n">03</span><b>Calculus</b></div>
+    <div class="stagger-item"><span class="n">04</span><b>Differential Equations</b></div>
+    <div class="stagger-item"><span class="n">05</span><b>Optimization</b></div>
+    <div class="stagger-item"><span class="n">06</span><b>Time-Series Analysis</b></div>
+    <div class="stagger-item"><span class="n">07</span><b>Stochastic Processes</b></div>
+    <div class="formula-line" style="margin-top:10px;border-top:1px solid #333;border-bottom:none"></div>
+    <p class="kicker" data-anim="fade-down" style="margin-top:4px;font-size:clamp(10px,.8vw,13px);letter-spacing:.05em">02 · Tech &amp; Programming</p>
+    <table class="tech-table" data-anim="rise-in">
+      <thead><tr><th>Technology</th><th>Application</th></tr></thead>
+      <tbody>
+        <tr><td>Python</td><td>Financial analysis, ML, trading</td></tr>
+        <tr><td>C++</td><td>High-frequency trading</td></tr>
+        <tr><td>R</td><td>Statistical modeling</td></tr>
+        <tr><td>SQL</td><td>Financial databases</td></tr>
+        <tr><td>PyTorch</td><td>Deep learning</td></tr>
+        <tr><td>TensorFlow</td><td>Machine learning</td></tr>
+        <tr><td>NumPy / Pandas</td><td>Financial data processing</td></tr>
+        <tr><td>CUDA</td><td>GPU-accelerated calculations</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="divider-rule"></div>
+  <div class="right">
+    <svg id="svg-mt" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet" style="position:absolute;inset:0;width:100%;height:100%;display:block;background:#0c0f14;cursor:pointer" tabindex="0"></svg>
+  </div>
+</section>
+
+<script>
+(function(){
+const NS='http://www.w3.org/2000/svg',svg=document.getElementById('svg-mt');if(!svg)return;
+const E=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const cl=x=>x<0?0:x>1?1:x,sg=(t,a,b)=>cl((t-a)/(b-a));
+const eo=x=>1-(1-x)**3,eio=x=>x<.5?4*x**3:1-(-2*x+2)**3/2,eb=x=>1+2.70158*(x-1)**3+1.70158*(x-1)**2;
+const X=(e,x,y,s=1,r=0,sy=s)=>e.setAttribute('transform',`translate(${x} ${y}) rotate(${r}) scale(${s} ${sy})`);
+const O=(e,v)=>e.setAttribute('opacity',v);
+const V=(e,v)=>e.style.visibility=v?'visible':'hidden';
+const TR=(e,p)=>{const L=e._L||(e._L=e.getTotalLength());e.style.strokeDasharray=L+' '+L;e.style.strokeDashoffset=L*(1-p);V(e,p>0)};
+const PP=(e,f)=>{const L=e._L||(e._L=e.getTotalLength());return e.getPointAtLength(L*f)};
+const R=(a,p)=>E('rect',a,p),pop=(t,a,d=.5)=>eb(sg(t,a,a+d));
+const W='#f4f1e8',Y='#ffe27a',P='#ff9fb5',B='#8fd3ff';
+const CHK={fill:'none','stroke-linecap':'round','stroke-linejoin':'round'};
+const ch=(d,c,w,g)=>E('path',{d,stroke:c,'stroke-width':w,...CHK},g);
+const jp=(pts,j=1)=>pts.map((p,i)=>(i?'L':'M')+(p[0]+Math.sin(i*12.99+p[1])*j).toFixed(1)+' '+(p[1]+Math.cos(i*7.77+p[0])*j).toFixed(1)).join('');
+const rn=i=>((Math.sin(i*12.9898)*43758.5453)%1+1)%1;
+const MONO="'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace",HAND="Caveat,'Segoe Print','Bradley Hand',cursive";
+const TOT=28.9,df=E('defs',{},svg);
+
+const GB=E('g',{},svg);
+const pt=E('pattern',{id:'dg_mt',width:32,height:32,patternUnits:'userSpaceOnUse'},df);E('circle',{cx:16,cy:16,r:1.5,fill:'#1c2330'},pt);
+R({width:1280,height:720,fill:'#0c0f14'},GB);R({width:1280,height:720,fill:'url(#dg_mt)'},GB);
+const HD='02 · Tech & Programming',hx=E('text',{x:60,y:100,'font-family':MONO,'font-size':36,'font-weight':800,fill:'#e6edf3'},GB),hc=R({y:70,width:14,height:38,fill:'#4ea1ff'},GB);
+const TT=[['Python','#ffd43b',['Financial analysis,','ML, trading'],['import pandas as pd','df.pct_change().mean()']],
+['C++','#4ea1ff',['High-frequency','trading'],['auto t = clock::now();','order.send(px, qty);']],
+['R','#b69cff',['Statistical','modeling'],['library(quantmod)','getSymbols("SPY")']],
+['SQL','#2ec4b6',['Financial','databases'],['SELECT close FROM px','WHERE sym = "AAPL";']],
+['PyTorch','#ff4d6d',['Deep learning'],['import torch','model = nn.LSTM(8, 64)']],
+['TensorFlow','#ff8a00',['Machine learning'],['import tensorflow as tf','model.fit(X, y)']],
+['NumPy / Pandas','#4dd0e1',['Financial data','processing'],['np.log(px).diff()','df.rolling(20).std()']],
+['CUDA','#76e600',['GPU-accelerated','calculations'],['__global__ void mc()','<<<blocks, 256>>>(p);']]];
+const TL=TT.map((d,i)=>{
+ const g=E('g',{},GB),x=60+(i%4)*296,y=150+(i>>2)*274,a=d[1],T=(s,yy,sz,f,fl)=>E('text',{x:16,y:yy,'font-family':MONO,'font-size':sz,'font-weight':f,fill:fl},g);
+ R({width:272,height:250,rx:16,fill:'#131a24',stroke:'#243044','stroke-width':2},g);R({width:272,height:7,rx:3,fill:a},g);
+ T(0,52,d[0].length>9?24:30,800,a).textContent=d[0];d[2].forEach((s,k)=>{T(0,84+k*20,14,500,'#8b98a9').textContent=s});
+ const led=E('circle',{cx:250,cy:34,r:5,fill:a},g);R({x:12,y:128,width:248,height:108,rx:10,fill:'#0a0e14'},g);
+ const l1=T(0,164,15,500,'#c9d1d9'),l2=T(0,194,15,500,'#c9d1d9'),cr=R({width:9,height:18,fill:a},g);
+ return{g,x,y,led,l1,l2,cr,c:d[3]}});
+
+const GA=E('g',{},svg);
+R({width:1280,height:720,fill:'#8a5a2b'},GA);R({x:30,y:16,width:1220,height:676,rx:12,fill:'#1c2b27',stroke:'#0f1a17','stroke-width':6},GA);
+[[200,200,150,50],[700,90,170,40],[1000,520,190,60],[400,560,160,40]].forEach(e=>E('ellipse',{cx:e[0],cy:e[1],rx:e[2],ry:e[3],fill:W,opacity:.035},GA));
+R({x:30,y:692,width:1220,height:16,rx:6,fill:'#a06a34'},GA);R({x:120,y:684,width:46,height:8,rx:4,fill:W},GA);R({x:180,y:684,width:38,height:8,rx:4,fill:P},GA);
+const CG=E('g',{},GA),lbl=(x,y,sz,s,id,w)=>{const c=E('clipPath',{id},df),r=R({x:x-w/2,y:y-sz,width:0,height:sz*1.5},c);E('text',{x,y,'font-family':HAND,'font-size':sz,'font-weight':600,'text-anchor':'middle',fill:W,'clip-path':`url(#${id})`},CG).textContent=s;return r};
+const tr=lbl(640,84,56,'What mathematics do you need?','ct_mt',840);
+const CX=[197.5,492.5,787.5,1082.5,345,640,935],Y0=[125,125,125,125,410,410,410];
+const NM=['Linear Algebra','Probability & Statistics','Calculus','Differential Equations','Optimization','Time-Series Analysis','Stochastic Processes'];
+const D=[
+ g=>{const gr=ch('M-90 -60H90M-90 -30H90M-90 30H90M-90 60H90M-60 -80V80M-30 -80V80M30 -80V80M60 -80V80',W,1.5,g),ax=ch('M-95 0H95M0 80V-80',W,3,g);gr.setAttribute('opacity',.25);
+  const pg=E('path',{fill:Y,'fill-opacity':.22,stroke:Y,'stroke-width':3,'stroke-linejoin':'round'},g),v1=ch('',P,4,g),v2=ch('',B,4,g),d1=E('circle',{r:6,fill:P},g),d2=E('circle',{r:6,fill:B},g);
+  return t=>{TR(gr,eo(sg(t,0,.5)));TR(ax,eo(sg(t,0,.6)));const s=eo(sg(t,.5,1.1)),m=t>1.1?.5-.5*Math.cos((t-1.1)*1.7):0,a=[60*s,-25*m*s],b=[45*m*s,-60*s];
+   [pg,v1,v2].forEach(e=>V(e,s>0));pg.setAttribute('d',`M0 0L${a}L${a[0]+b[0]} ${a[1]+b[1]}L${b}Z`);v1.setAttribute('d',`M0 0L${a}`);v2.setAttribute('d',`M0 0L${b}`);X(d1,a[0],a[1],s);X(d2,b[0],b[1],s)}},
+ g=>{const bl=ch('M-95 62H95',W,3,g),bs=[...Array(9)].map((_,i)=>{const x=-80+i*20,h=Math.max(8,115*Math.exp(-x*x/2888));return{x,e:R({x:-8,y:-h,width:16,height:h,rx:2,fill:B,opacity:.5},g)}});
+  let d='';for(let x=-95;x<=95;x+=5)d+=(d?'L':'M')+x+' '+(62-115*Math.exp(-x*x/2888)).toFixed(1);
+  const cv=ch(d,Y,4.5,g),mn=ch('M0 0V-124',P,3,g);mn.setAttribute('stroke-dasharray','5 8');
+  return t=>{TR(bl,eo(sg(t,0,.4)));bs.forEach((b,i)=>X(b.e,b.x,62,1,0,pop(t,.1+i*.09,.4)));TR(cv,eo(sg(t,.9,1.9)));X(mn,0,62,1,0,eo(sg(t,1.7,2.3)))}},
+ g=>{const f=x=>10-48*Math.sin(x/32),bl=ch('M-95 70H95',W,3,g);let d='';for(let x=-95;x<=95;x+=5)d+=(d?'L':'M')+x+' '+f(x).toFixed(1);
+  const ar=E('path',{fill:B,'fill-opacity':.35},g),cv=ch(d,Y,4.5,g),tg=ch('',P,4,g),dt=E('circle',{r:7,fill:P},g);
+  return t=>{TR(bl,eo(sg(t,0,.4)));TR(cv,eo(sg(t,.3,1.3)));const on=t>1.3;[tg,dt,ar].forEach(e=>V(e,on));
+   if(on){const x=-85+170*(.5-.5*Math.cos((t-1.3)*1.1)),y=f(x),s=-48/32*Math.cos(x/32);let a='M-95 70';for(let u=-95;u<=x;u+=5)a+='L'+u+' '+f(u).toFixed(1);
+    ar.setAttribute('d',a+`L${x} ${y}L${x} 70Z`);tg.setAttribute('d',`M${x-36} ${y-36*s}L${x+36} ${y+36*s}`);X(dt,x,y)}}},
+ g=>{const S=(x,y)=>x*.012-y*.025,sg2=[];for(let i=0;i<7;i++)for(let j=0;j<5;j++){const x=-90+i*30,y=-60+j*30,s=S(x,y),n=Math.hypot(1,s);sg2.push({i,e:ch(`M${x-9/n} ${y-9*s/n}L${x+9/n} ${y+9*s/n}`,B,3,g)})}
+  let x=-90,y=-55;const pts=[[x,y]];while(x<90){y+=S(x,y)*5;x+=5;pts.push([x,y])}
+  const cv=ch(jp(pts,0),Y,4.5,g),dt=E('circle',{r:6,fill:Y},g);
+  return t=>{sg2.forEach(s=>O(s.e,.7*sg(t,s.i*.08,s.i*.08+.3)));const p=eo(sg(t,.9,2.4)),q=PP(cv,p);TR(cv,p);V(dt,p>0);X(dt,q.x,q.y)}},
+ g=>{const el=[.25,.5,.75,1].map(k=>E('ellipse',{rx:95*k,ry:52*k,fill:'none',stroke:W,'stroke-width':2.5},g)),pts=[[-80,-34]];for(let k=0;k<8;k++)pts.push([pts[k][0]*.72,pts[k][1]*-.62]);
+  const cv=ch(jp(pts,0),P,3.5,g),ds=pts.map(()=>E('circle',{r:6,fill:Y},g)),st=E('path',{d:'M0 -40Q5 -5 40 0Q5 5 0 40Q-5 5 -40 0Q-5 -5 0 -40Z',fill:Y},g);
+  return t=>{el.forEach((e,k)=>O(e,.4*sg(t,k*.12,.4+k*.12)));TR(cv,eo(sg(t,.8,2.6)));ds.forEach((d,k)=>X(d,pts[k][0],pts[k][1],pop(t,.8+k*.2,.3)));X(st,0,0,.3*pop(t,2.6,.4),t*60)}},
+ g=>{const pts=[...Array(29)].map((_,i)=>{const x=-95+i*5;return[x,10+26*Math.sin(x/24)-x*.1+(rn(i)-.5)*26]}),ma=pts.map((p,i)=>{let s=0,c=0;for(let k=Math.max(0,i-3);k<=i;k++){s+=pts[k][1];c++}return[p[0],s/c]});
+  const ns=ch(jp(pts,0),W,2.5,g),mv=ch(jp(ma,0),Y,5,g),ml=ma[28][1],fc=[...Array(7)].map(()=>E('circle',{r:3.5,fill:P},g)),ws=R({y:-80,width:40,height:160,fill:B},g);
+  return t=>{TR(ns,eo(sg(t,0,1.1)));TR(mv,eo(sg(t,.9,2)));fc.forEach((c,k)=>X(c,55+k*5,ml-(k+1)*2.5,pop(t,2+k*.1,.3)));X(ws,-95+135*(.5-.5*Math.cos(Math.max(0,t-.9)*1.2)),0);O(ws,.2*sg(t,.9,1.3))}},
+ g=>{const ps=[W,Y,P,B].map((c,k)=>{let y=0;const pts=[[-90,0]];for(let i=1;i<=36;i++){y=Math.max(-78,Math.min(78,y+(rn(i+k*40)-.5)*20));pts.push([-90+i*5,y])}return ch(jp(pts,0),c,3.5,g)}),dt=E('circle',{r:7,fill:W},g);
+  return t=>{ps.forEach((p,k)=>TR(p,eo(sg(t,.2+k*.35,1.7+k*.35))));X(dt,-90,0,pop(t,0,.3))}}
+];
+const CU=D.map((f,i)=>{const g=E('g',{},CG),nm=E('text',{x:CX[i]-138,y:Y0[i]+34,'font-family':HAND,'font-size':26,'font-weight':600,fill:Y},CG);nm.textContent='0'+(i+1);
+ g.setAttribute('transform',`translate(${CX[i]} ${Y0[i]+105})`);return{u:f(g),nm,r:lbl(CX[i],Y0[i]+240,32,NM[i],'c'+i+'_mt',330)}});
+
+function render(T){
+ GA.setAttribute('transform',`translate(0 ${-720*(eio(sg(T,14.8,16))-eio(sg(T,26.9,28.1)))})`);O(CG,1-sg(T,28.1,28.9));
+ tr.setAttribute('width',840*eo(sg(T,.3,1.6)));
+ CU.forEach((c,i)=>{const t=T-(1.5+i*1.45);c.u(t);O(c.nm,sg(t,0,.3));c.r.setAttribute('width',330*eo(sg(t,1.2,2)))});
+ const lt=T-15.4,hn=Math.floor(sg(lt,.2,1.4)*HD.length);hx.textContent=HD.slice(0,hn);X(hc,60+hn*21.6,0,1);O(hc,Math.floor(lt*2)%2?.2:1);
+ TL.forEach((o,i)=>{const s=.7+i*.45,u=sg(lt,s,s+.5);X(o.g,o.x,o.y+(1-eo(u))*40);O(o.g,u);
+  const a=o.c[0],b=o.c[1],k=Math.floor(Math.max(0,lt-s-.5)*18),n1=Math.min(k,a.length),n2=Math.max(0,Math.min(k-a.length,b.length)),done=k>=a.length+b.length;
+  o.l1.textContent=a.slice(0,n1);o.l2.textContent=b.slice(0,n2);X(o.cr,16+(n2||n1)*9,n2||k>a.length?172:142,1);O(o.cr,u<1||k==0?0:done&&Math.floor(lt*2)%2?0:1);O(o.led,.5+.5*Math.sin(lt*4+i))});
+}
+
+let T=0,paused=false,last=performance.now(),_raf=null;
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){T=24;paused=true}
+function loop(now){if(!paused)T=(T+Math.min(.1,(now-last)/1000))%TOT;last=now;render(T);_raf=requestAnimationFrame(loop)}
+svg.addEventListener('click',()=>paused=!paused);
+svg.addEventListener('keydown',e=>{if(e.key==' '||e.key=='Enter'){e.preventDefault();paused=!paused}});
+svg.addEventListener('slide-deactivate',()=>{paused=true});
+svg.addEventListener('slide-activate',()=>{T=0;last=performance.now();paused=false});
+requestAnimationFrame(loop);
+})();
+</script>
+
+<!-- =============================================================
+     THANK YOU
+     ============================================================= -->
+<section class="slide divider-only" data-deck-label="Thank You" data-anims="empty">
+  <div class="div-label anim-fade-down" data-anim="fade-down">Thank You</div>
+  <div class="divider-line"></div>
+  <div class="div-title anim-rise-in" data-anim="rise-in"><span class="gradient-text">Keep Quant-ing</span></div>
+  <p class="lede anim-fade-up" data-anim="fade-up" style="margin-top:32px;text-align:center;max-width:560px">"Quantitative finance is what it says it is and involves numbers and maths — but you don't need to become bogged down by it."</p>
+  <p class="dim2 anim-fade-up" data-anim="fade-up" style="margin-top:12px;text-align:center;font-size:12px">— Steve Bell, Quantitative Finance For Dummies</p>
+</section>
+
+<!-- =============================================================
+     QUANTITATIVE FINANCE EXPLAINED — FULLSCREEN ANIMATION
+     ============================================================= -->
+<section class="slide embed-slide" data-deck-label="Quantitative Finance Explained" data-anims="empty">
+  <iframe class="embed-frame" src="./animations/quant-finance-explained.html" title="Quantitative finance explained animation" allow="autoplay; fullscreen" allowfullscreen></iframe>
+</section>
+
+<!-- =============================================================
+     FINAL SLIDE — FULLSCREEN CODE-TO-GRAPH ANIMATION
+     ============================================================= -->
+<section class="slide embed-slide" data-deck-label="Predict a Graph with Code" data-anims="empty">
+  <iframe class="embed-frame" src="./animations/predict-a-graph.html" title="Predict a graph with code animation" allow="autoplay"></iframe>
+</section>
+
+</deck-stage>
+
+<!-- ============================================================
+     COVER SLIDE — MARKET MOTION SVG ANIMATION (5 scenes cycling)
+     ============================================================ -->
+<script>
+(function(){
+const NS='http://www.w3.org/2000/svg',svg=document.getElementById('cover-market');
+if(!svg) return;
+const E=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const cl=x=>x<0?0:x>1?1:x,sg=(t,a,b)=>cl((t-a)/(b-a));
+const eo=x=>1-(1-x)**3,ei=x=>x*x,eio=x=>x<.5?4*x**3:1-(-2*x+2)**3/2,eb=x=>1+2.70158*(x-1)**3+1.70158*(x-1)**2;
+const X=(e,x,y,s=1,r=0,sy=s)=>e.setAttribute('transform',`translate(${x} ${y}) rotate(${r}) scale(${s} ${sy})`);
+const O=(e,v)=>e.setAttribute('opacity',v);
+const V=(e,v)=>e.style.visibility=v?'visible':'hidden';
+const TR=(e,p)=>{const L=e._L||(e._L=e.getTotalLength());e.style.strokeDasharray=L+' '+L;e.style.strokeDashoffset=L*(1-p);V(e,p>0)};
+const C={bg:'#0f2a43',deep:'#17395a',gold:'#f2b134',coral:'#ef5d4a',mint:'#4fd1b2',sky:'#7cc4f5',lil:'#b9a3f0',ink:'#08182a',pap:'#f4f7fb'};
+const D=5.6,TOT=D*5;
+const ST={fill:'none','stroke-linecap':'round','stroke-linejoin':'round'};
+
+/* stage */
+E('rect',{width:1280,height:720,fill:C.bg},svg);
+const bc=E('g',{},svg);E('circle',{r:310,fill:C.deep},bc);E('circle',{r:362,fill:'none',stroke:C.deep,'stroke-width':3},bc);
+const amb=E('g',{},svg),am=[];
+for(let i=0;i<16;i++){const t=i%3,g=E('g',{opacity:.11},amb);
+ t==0?E('circle',{r:14+i%4*6,fill:'none',stroke:C.pap,'stroke-width':3},g):t==1?E('path',{d:'M-14 0H14M0 -14V14',stroke:C.pap,'stroke-width':4,'stroke-linecap':'round'},g):E('path',{d:'M0 -16L15 12H-15Z',fill:'none',stroke:C.pap,'stroke-width':3,'stroke-linejoin':'round'},g);
+ am.push([g,(i*173+60)%1280,(i*97+40)%720,i])}
+
+/* scene 1: data rains into a bell curve */
+function s1(g){
+ const BY=560,ax=E('path',{d:'M250 560H1030M250 560V190',stroke:C.pap,'stroke-width':5,...ST},g),bs=[];
+ for(let i=0;i<17;i++){const k=Math.abs(i-8),h=Math.max(12,300*Math.exp(-k*k/20.48));
+  bs.push({k,h,x:320+i*40,r:E('rect',{x:-17,y:-h,width:34,height:h,rx:8,fill:k<4?C.mint:k<7?C.sky:C.lil},g)})}
+ bs.forEach(b=>b.b=E('circle',{r:10,fill:C.coral,stroke:C.ink,'stroke-width':3},g));
+ let d='';for(let x=300;x<=980;x+=8)d+=(d?'L':'M')+x+' '+(BY-300*Math.exp(-((x-640)**2)/(2*128**2))).toFixed(1);
+ const sh=E('path',{d,stroke:C.ink,'stroke-width':10,opacity:.4,transform:'translate(5 7)',...ST},g),cv=E('path',{d,stroke:C.gold,'stroke-width':8,...ST},g);
+ const sl=[512,768].map(x=>{const q=E('g',{},g);E('line',{x1:0,y1:0,x2:0,y2:-310,stroke:C.pap,'stroke-width':3,'stroke-dasharray':'2 12','stroke-linecap':'round'},q);return[q,x]});
+ const br=E('path',{d:'M512 600H768M512 586V614M768 586V614',stroke:C.coral,'stroke-width':6,...ST},g);
+ return t=>{
+  TR(ax,eo(sg(t,.4,1.2)));
+  bs.forEach(b=>{const d=1+b.k*.19+(b.x<640?.08:0),s=eb(sg(t,d+.5,d+1.1)),f=sg(t,d,d+.5);
+   V(b.r,t>=d);V(b.b,t>=d);X(b.r,b.x,BY,1,0,s);X(b.b,b.x,t<d+.5?-40+(BY+40)*ei(f):BY-b.h*s)});
+  const p=eo(sg(t,3.1,4.2));TR(cv,p);TR(sh,p);
+  sl.forEach(a=>X(a[0],a[1],560,1,0,eo(sg(t,4,4.6))));TR(br,eo(sg(t,4.3,4.9)));
+ }}
+
+/* scene 2: contract and payoff */
+function s2(g){
+ const sh=E('g',{},g),R=(a,p)=>E('rect',a,p);
+ R({x:-150,y:-200,width:300,height:400,rx:16,fill:C.ink,opacity:.4,transform:'translate(10 12)'},sh);
+ R({x:-150,y:-200,width:300,height:400,rx:16,fill:C.pap},sh);
+ R({x:-150,y:-200,width:300,height:70,rx:16,fill:C.coral},sh);R({x:-150,y:-160,width:300,height:30,fill:C.coral},sh);
+ E('circle',{cx:-108,cy:-165,r:15,fill:C.gold},sh);R({x:-76,y:-172,width:120,height:14,rx:7,fill:C.pap,opacity:.85},sh);
+ const ln=[220,180,230,150,200,110].map((w,i)=>R({x:0,y:-7,width:w,height:14,rx:7,fill:i%2?'#c3d6ea':'#dbe7f3'},sh));
+ const sl=E('g',{},sh);
+ E('path',{d:'M-24 20L-40 84L-20 70L-6 88L8 30Z',fill:'#c93f2d'},sl);E('path',{d:'M24 20L40 84L20 70L6 88L-8 30Z',fill:'#c93f2d'},sl);
+ let d='';for(let i=0;i<24;i++){const a=i*Math.PI/12,r=i%2?44:54;d+=(i?'L':'M')+(r*Math.cos(a)).toFixed(1)+' '+(r*Math.sin(a)).toFixed(1)}
+ E('path',{d:d+'Z',fill:C.gold},sl);E('circle',{r:33,fill:C.coral},sl);E('path',{d:'M-12 0L-3 9L13 -9',stroke:C.pap,'stroke-width':7,...ST},sl);
+ const cn=E('g',{},g);E('circle',{r:40,fill:C.gold,stroke:'#c98a14','stroke-width':6},cn);E('circle',{r:24,fill:'none',stroke:'#c98a14','stroke-width':5},cn);E('path',{d:'M-9 0H9',stroke:'#c98a14','stroke-width':6,'stroke-linecap':'round'},cn);
+ const ax=E('path',{d:'M720 560H1140M720 560V180',stroke:C.pap,'stroke-width':5,...ST},g);
+ const zg=E('g',{},g);E('line',{x1:0,y1:0,x2:420,y2:0,stroke:C.sky,'stroke-width':3,'stroke-dasharray':'3 12','stroke-linecap':'round'},zg);
+ const pb=R({x:0,y:0,width:200,height:60,fill:C.coral,opacity:.4},g);
+ const P='M740 500H940L1100 308',ps=E('path',{d:P,stroke:C.ink,'stroke-width':12,opacity:.4,transform:'translate(5 7)',...ST},g),pp=E('path',{d:P,stroke:C.gold,'stroke-width':10,...ST},g);
+ const be=E('circle',{r:12,fill:C.mint,stroke:C.ink,'stroke-width':4},g),tp=E('circle',{r:13,fill:C.pap,stroke:C.gold,'stroke-width':5},g);
+ return t=>{
+  const u=eo(sg(t,.4,1.3));X(sh,390,380+(1-u)*520,1,-4-(1-u)*14+Math.sin(t*1.3)*1.2);
+  ln.forEach((l,i)=>X(l,-110,-90+i*34,eo(sg(t,1+i*.15,1.5+i*.15)),0,1));
+  const k=sg(t,2,2.5);V(sl,k>0);X(sl,70,135,1+(1-eo(k))*1.4,12*(1-k));
+  const c=eb(sg(t,.9,1.6));X(cn,565,585-Math.abs(Math.sin(t*3))*26,Math.cos(t*4)*c,0,c);
+  TR(ax,eo(sg(t,.6,1.3)));X(zg,720,440,eo(sg(t,1.2,1.8)),0,1);X(pb,740,440,1,0,eo(sg(t,1.5,2.1)));
+  const p=eo(sg(t,1.8,3.2));TR(pp,p);TR(ps,p);
+  const q=pp.getPointAtLength(pp._L*p);V(tp,t>1.8);X(tp,q.x,q.y,1+(p>=1?Math.sin(t*6)*.15:0));
+  X(be,990,440,eb(sg(p,.62,.75)));
+ }}
+
+/* scene 3: an umbrella shelters coins from the rain */
+function s3(g){
+ const gg=E('g',{},g);E('ellipse',{cx:8,cy:12,rx:270,ry:26,fill:C.ink,opacity:.35},gg);E('ellipse',{rx:270,ry:26,fill:C.mint},gg);
+ const cs=[0,1,2].map(i=>{const c=E('g',{},g);E('rect',{x:-38,y:-16,width:76,height:16,fill:'#c98a14'},c);E('ellipse',{rx:38,ry:11,fill:'#c98a14'},c);E('ellipse',{cy:-16,rx:38,ry:11,fill:C.gold,stroke:'#c98a14','stroke-width':3},c);return c});
+ const um=E('g',{},g);
+ E('path',{d:'M0 0V170Q0 215 -34 215Q-60 215 -60 190',stroke:C.pap,'stroke-width':12,...ST},um);
+ E('path',{d:'M-180 0A180 180 0 0 1 180 0Q120 -34 60 0Q0 -34 -60 0Q-120 -34 -180 0Z',fill:C.coral,stroke:C.ink,'stroke-width':5,'stroke-linejoin':'round'},um);
+ E('path',{d:'M0 -180L-60 0Q0 -34 60 0Z',fill:C.gold},um);E('circle',{cy:-184,r:10,fill:C.gold,stroke:C.ink,'stroke-width':4},um);
+ const dr=[];
+ for(let i=0;i<19;i++){const x=150+i*60+(i*37)%25,dx=x-640,hit=Math.abs(dx)<178?280-Math.sqrt(32400-dx*dx):Math.abs(dx)<260?505:640;
+  dr.push({x,hit,per:1.3+((i*7)%5)*.2,t0:(i*.31)%1.4,e:E('path',{d:'M0 -16C6 -4 9 2 0 8C-9 2 -6 -4 0 -16Z',fill:C.sky},g),r:E('ellipse',{fill:'none',stroke:C.pap,'stroke-width':3},g)})}
+ return t=>{
+  const u=eo(sg(t,.3,.9));X(gg,640,508,u,0,u);
+  cs.forEach((c,i)=>X(c,760,500-i*16,eb(sg(t,.9+i*.2,1.3+i*.2))));
+  const s=eb(sg(t,.5,1.2));X(um,640,280,s,Math.sin(t*1.6)*1.5,s);
+  dr.forEach(o=>{const a=t-1.1-o.t0;
+   if(a<0){V(o.e,0);V(o.r,0);return}
+   const q=a%o.per,ft=(o.hit+30)/520;
+   if(q<ft){V(o.e,1);V(o.r,0);X(o.e,o.x,-30+520*q)}
+   else{const w=(q-ft)/.45;V(o.e,0);V(o.r,w<1);if(w<1){const rx=4+28*w;o.r.setAttribute('rx',rx);o.r.setAttribute('ry',rx*.4);O(o.r,1-w);o.r.setAttribute('cx',o.x);o.r.setAttribute('cy',o.hit)}}
+  });
+ }}
+
+/* scene 4: candles climb, the gauge needle settles */
+function s4(g){
+ const BY=560,ba=E('path',{d:'M100 560H700',stroke:C.pap,'stroke-width':5,...ST},g);
+ const cd=[[20,60,75,10],[60,40,80,25],[40,95,110,35],[95,80,120,70],[80,140,160,75],[140,125,170,110],[125,190,210,115],[190,230,255,180]].map((v,i)=>{
+  const [o,c,h,l]=v,col=c>o?C.mint:C.coral,e=E('g',{},g);
+  E('line',{x1:0,y1:-h,x2:0,y2:-l,stroke:col,'stroke-width':6,'stroke-linecap':'round'},e);
+  E('rect',{x:-19,y:-Math.max(o,c),width:38,height:Math.abs(c-o),rx:6,fill:col,stroke:C.ink,'stroke-width':4},e);
+  return{e,x:140+i*70,d:.7+i*.2,h}});
+ const pts=cd.map(c=>[c.x,BY-c.h-30]),tl=E('path',{d:pts.map((p,i)=>(i?'L':'M')+p[0]+' '+p[1]).join(''),stroke:C.gold,'stroke-width':8,...ST},g);
+ const a=pts[7],b=pts[6],ang=Math.atan2(a[1]-b[1],a[0]-b[0])*180/Math.PI,ah=E('path',{d:'M14 0L-20 -20L-20 20Z',fill:C.gold,stroke:C.gold,'stroke-width':4,'stroke-linejoin':'round'},g);
+ const gz=E('g',{},g),pt=(r,a)=>[r*Math.cos(a*Math.PI/180),r*Math.sin(a*Math.PI/180)],arc=(a1,a2)=>{const p=pt(170,a1),q=pt(170,a2);return`M${p[0]} ${p[1]}A170 170 0 0 1 ${q[0]} ${q[1]}`};
+ E('path',{d:'M-215 0A215 215 0 0 1 215 0Z',fill:C.ink,opacity:.4,transform:'translate(8 10)'},gz);E('path',{d:'M-215 0A215 215 0 0 1 215 0Z',fill:C.deep,stroke:C.pap,'stroke-width':4},gz);
+ const ar=[[180,238,C.coral],[242,298,C.gold],[302,360,C.mint]].map(v=>E('path',{d:arc(v[0],v[1]),fill:'none',stroke:v[2],'stroke-width':34},gz));
+ const tk=[];for(let i=0;i<11;i++){const p=pt(126,180+i*18),q=pt(142,180+i*18);tk.push(E('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:C.pap,'stroke-width':4,'stroke-linecap':'round'},gz))}
+ const nd=E('g',{},gz);E('path',{d:'M-9 0L0 -140L9 0Z',fill:C.ink,opacity:.4,transform:'translate(5 6)'},nd);E('path',{d:'M-10 0L0 -144L10 0Z',fill:C.pap},nd);
+ E('circle',{r:24,fill:C.gold,stroke:C.ink,'stroke-width':4},gz);E('circle',{r:9,fill:C.ink},gz);
+ return t=>{
+  TR(ba,eo(sg(t,.3,1)));
+  cd.forEach(c=>X(c.e,c.x,BY,1,0,eb(sg(t,c.d,c.d+.6))));
+  TR(tl,eo(sg(t,2.7,3.7)));X(ah,a[0],a[1],eb(sg(t,3.6,4)),ang);
+  const s=eb(sg(t,.8,1.5));X(gz,950,450,s,0,s);
+  ar.forEach((e,i)=>TR(e,eo(sg(t,1.2+i*.3,1.7+i*.3))));
+  tk.forEach((e,i)=>O(e,sg(t,1.6+i*.05,1.8+i*.05)));
+  const q=Math.max(0,t-2);nd.setAttribute('transform',`rotate(${-90+152*(1-Math.exp(-3*q)*Math.cos(7*q))+(q>2?Math.sin(t*3)*1.2:0)})`);
+ }}
+
+/* scene 5: a binomial tree converges on the smooth curve */
+function s5(g){
+ const px=L=>130+L*105,py=(L,k)=>360-(k-L/2)*64,nc=(L,k)=>L==0?C.gold:k/L<.34?C.coral:k/L<.67?C.gold:C.mint;
+ const ed=[],nd=[];
+ for(let L=0;L<5;L++)for(let k=0;k<=L;k++)for(const j of[0,1])ed.push({L,e:E('line',{x1:px(L),y1:py(L,k),x2:px(L+1),y2:py(L+1,k+j),stroke:C.pap,'stroke-width':4,'stroke-linecap':'round'},g)});
+ for(let L=0;L<=5;L++)for(let k=0;k<=L;k++)nd.push({L,x:px(L),y:py(L,k),e:E('circle',{r:16,fill:nc(L,k),stroke:C.ink,'stroke-width':4},g)});
+ const bn=[1,5,10,10,5,1].map((c,k)=>({k,len:c/10*180+8,e:E('rect',{x:0,y:-19,width:c/10*180+8,height:38,rx:12,fill:[C.lil,C.sky,C.mint,C.mint,C.sky,C.lil][k],stroke:C.ink,'stroke-width':4},g)}));
+ let d='';for(let y=190;y<=530;y+=6)d+=(d?'L':'M')+(690+206*Math.exp(-((y-360)**2)/(2*75*75))).toFixed(1)+' '+y;
+ const sh=E('path',{d,stroke:C.ink,'stroke-width':11,opacity:.4,transform:'translate(5 7)',...ST},g),cv=E('path',{d,stroke:C.gold,'stroke-width':9,...ST},g);
+ const rg=[C.coral,C.gold,C.sky].map(c=>E('circle',{fill:'none',stroke:c,'stroke-width':5},g));
+ return t=>{
+  ed.forEach(o=>{const s=.45+o.L*.42;TR(o.e,eo(sg(t,s,s+.4)));O(o.e,.9-.55*sg(t,3.4,4.2))});
+  nd.forEach(o=>{const s=o.L?.45+(o.L-1)*.42+.3:.3;X(o.e,o.x,o.y,eb(sg(t,s,s+.4)))});
+  bn.forEach(b=>{const s=2.9+b.k*.12;X(b.e,690,py(5,b.k),eb(sg(t,s,s+.6)),0,1)});
+  const p=eo(sg(t,3.5,4.5));TR(cv,p);TR(sh,p);
+  rg.forEach((r,i)=>{const u=sg(t,4.2+i*.12,4.75+i*.12);V(r,u>0&&u<1);r.setAttribute('cx',896);r.setAttribute('cy',360);r.setAttribute('r',16+90*eo(u));O(r,1-u)});
+ }}
+
+/* transitions + progress */
+const S=[s1,s2,s3,s4,s5].map(f=>{const g=E('g',{},svg);return{g,u:f(g)}});
+const ir1=E('circle',{cx:640,cy:360,r:0,fill:C.coral},svg),ir2=E('circle',{cx:640,cy:360,r:0,fill:C.gold},svg);
+const dots=[0,1,2,3,4].map(i=>E('circle',{cx:640+(i-2)*26,cy:696,r:4.5,fill:C.pap},svg));
+
+function render(T){
+ const i=Math.min(S.length-1, Math.max(0, Math.floor(T/D)));
+ const t=T-i*D;
+ S.forEach((s,j)=>O(s.g,j==i?1:0));S[i].u(t);
+ am.forEach(a=>X(a[0],a[1]+Math.sin(T*.4+a[3])*26,a[2]+Math.cos(T*.3+a[3]*2)*18,1,T*(a[3]%2?14:-14)));
+ X(bc,640,360,1+Math.sin(T*.8)*.025);
+ const p=Math.max(sg(t,D-.6,D),1-sg(t,0,.6));
+ ir1.setAttribute('r',1000*eio(cl(p*1.3)));ir2.setAttribute('r',1000*eio(p));
+ dots.forEach((d,j)=>{d.setAttribute('r',j==i?7:4.5);d.setAttribute('fill',j==i?C.gold:C.pap);O(d,j==i?1:.3)});
+}
+
+let T=0,paused=false,last=performance.now();
+if(matchMedia('(prefers-color-scheme: no-preference)').matches&&matchMedia('(prefers-reduced-motion: reduce)').matches){T=4*D+5;paused=true}
+else if(matchMedia('(prefers-reduced-motion: reduce)').matches){T=4*D+5;paused=true}
+function loop(now){if(!paused)T=(T+Math.min(.1,(now-last)/1000))%TOT;last=now;render(T);_raf=requestAnimationFrame(loop)}
+const tog=()=>{paused=!paused};
+svg.addEventListener('click',tog);
+svg.addEventListener('keydown',e=>{if(e.key==' '||e.key=='Enter'){e.preventDefault();tog()}});
+svg.addEventListener('slide-deactivate',()=>{paused=true});
+svg.addEventListener('slide-activate',()=>{T=0;last=performance.now();paused=false});
+requestAnimationFrame(loop);
+})();
+</script>
+
+<!-- ============================================================
+     SLIDE 4 — QUANT CORE ANIMATION (gear driving 6 disciplines)
+     ============================================================ -->
+<script>
+(function(){
+const NS='http://www.w3.org/2000/svg',svg=document.getElementById('core-market');
+if(!svg) return;
+const E=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const cl=x=>x<0?0:x>1?1:x,sg=(t,a,b)=>cl((t-a)/(b-a));
+const eo=x=>1-(1-x)**3,eio=x=>x<.5?4*x**3:1-(-2*x+2)**3/2,eb=x=>1+2.70158*(x-1)**3+1.70158*(x-1)**2;
+const X=(e,x,y,s=1,r=0,sy=s)=>e.setAttribute('transform',`translate(${x} ${y}) rotate(${r}) scale(${s} ${sy})`);
+const O=(e,v)=>e.setAttribute('opacity',v);
+const V=(e,v)=>e.style.visibility=v?'visible':'hidden';
+const TR=(e,p)=>{const L=e._L||(e._L=e.getTotalLength());e.style.strokeDasharray=L+' '+L;e.style.strokeDashoffset=L*(1-p);V(e,p>0)};
+const C={bg:'#0f2a43',deep:'#17395a',gold:'#f2b134',coral:'#ef5d4a',mint:'#4fd1b2',sky:'#7cc4f5',lil:'#b9a3f0',ink:'#08182a',pap:'#f4f7fb'};
+const ST={fill:'none','stroke-linecap':'round','stroke-linejoin':'round'},DEG=180/Math.PI;
+const DU=[6.4,14],TOT=20.4;let GT=0;
+
+E('rect',{width:1280,height:720,fill:C.bg},svg);
+const bc=E('g',{},svg);E('circle',{r:310,fill:C.deep},bc);E('circle',{r:362,fill:'none',stroke:C.deep,'stroke-width':3},bc);
+const am=[];
+for(let i=0;i<14;i++){const t=i%3,g=E('g',{opacity:.11},svg);
+ t==0?E('circle',{r:14+i%4*6,fill:'none',stroke:C.pap,'stroke-width':3},g):t==1?E('path',{d:'M-14 0H14M0 -14V14',stroke:C.pap,'stroke-width':4,'stroke-linecap':'round'},g):E('path',{d:'M0 -16L15 12H-15Z',fill:'none',stroke:C.pap,'stroke-width':3,'stroke-linejoin':'round'},g);
+ am.push([g,(i*173+60)%1280,(i*97+40)%720,i])}
+
+const gear=(N,ri,ro)=>{const p=2*Math.PI/N;let d='';for(let k=0;k<N;k++)for(const[a,r]of[[-.26,ri],[-.14,ro],[.14,ro],[.26,ri]]){const q=(k+a)*p;d+=(d?'L':'M')+(r*Math.cos(q)).toFixed(1)+' '+(r*Math.sin(q)).toFixed(1)}return d+'Z'};
+function core(g){
+ const w=E('g',{},g),b=E('path',{d:gear(24,132,152),fill:C.gold,stroke:C.ink,'stroke-width':5,'stroke-linejoin':'round'},w);
+ E('circle',{r:104,fill:C.bg,stroke:C.ink,'stroke-width':5},w);
+ let a='';for(let x=-80;x<=80;x+=8)a+=(a?'L':'M')+x+' '+(44-90*Math.exp(-x*x/2048)).toFixed(1);
+ E('path',{d:a+'L80 44Z',fill:C.sky,opacity:.9},w);E('path',{d:'M-84 44H84',stroke:C.pap,'stroke-width':5,'stroke-linecap':'round'},w);
+ let q='';for(let i=0;i<=20;i++)q+=(i?'L':'M')+(-80+i*8)+' '+(-8+22*Math.sin(i*1.3)+14*Math.sin(i*2.9+1)).toFixed(1);
+ E('path',{d:q,stroke:C.gold,'stroke-width':6,...ST},w);E('circle',{cx:80,cy:-8+22*Math.sin(26)+14*Math.sin(59.8),r:8,fill:C.coral,stroke:C.ink,'stroke-width':3},w);
+ return{w,b}}
+
+function s1(g){
+ const b=[360,640,920].map(x=>{const e=E('g',{},g);E('circle',{r:100,fill:C.ink,opacity:.4,transform:'translate(8 10)'},e);E('circle',{r:100,fill:C.deep,stroke:C.pap,'stroke-width':5},e);return{e,x}});
+ const die=E('g',{},b[0].e);E('rect',{x:-42,y:-42,width:84,height:84,rx:16,fill:C.pap,stroke:C.ink,'stroke-width':4},die);
+ [[-22,-22],[22,-22],[0,0],[-22,22],[22,22]].forEach(p=>E('circle',{cx:p[0],cy:p[1],r:8,fill:C.coral},die));
+ const sp=[[-62,34],[-48,10],[-34,28],[-20,-4],[-6,14],[8,-20],[22,0],[36,-34],[52,-18],[62,-50]],sd=sp.map((p,i)=>E('circle',{r:7,fill:i%2?C.sky:C.mint},b[1].e));
+ const rl=E('path',{d:'M-70 46L70 -54',stroke:C.gold,'stroke-width':6,...ST},b[1].e);
+ let w='';for(let i=0;i<=28;i++)w+=(i?'L':'M')+(-75+i*150/28).toFixed(1)+' '+(20*Math.sin(i*.9)+16*Math.sin(i*2.3+1)-6).toFixed(1);
+ const wk=E('path',{d:w,stroke:C.mint,'stroke-width':6,...ST},b[2].e),wt=E('circle',{r:9,fill:C.coral,stroke:C.ink,'stroke-width':3},b[2].e);
+ const pl=[500,780].map(x=>{const q=E('g',{},g);E('path',{d:'M-18 0H18M0 -18V18',stroke:C.pap,'stroke-width':9,'stroke-linecap':'round'},q);return[q,x]});
+ const co=core(g),bu=E('circle',{cx:640,cy:360,fill:'none',stroke:C.gold,'stroke-width':10},g);
+ return t=>{
+  const m=eio(sg(t,3.2,4.2));
+  b.forEach((o,i)=>{const s=eb(sg(t,.4+i*.55,1.1+i*.55));X(o.e,o.x+(640-o.x)*m,360,s*(1-.85*m));V(o.e,m<1)});
+  X(die,0,-Math.abs(Math.sin(t*3))*8,1,Math.sin(t*3)*14);
+  sd.forEach((d,i)=>X(d,sp[i][0],sp[i][1],eb(sg(t,1+i*.12,1.4+i*.12))));TR(rl,eo(sg(t,2,2.8)));
+  const p=eo(sg(t,1.6,3));TR(wk,p);const q=wk.getPointAtLength(wk._L*p);V(wt,p>0);X(wt,q.x,q.y);
+  pl.forEach((a,i)=>X(a[0],a[1],360,eb(sg(t,.8+i*.5,1.2+i*.5))*(1-eio(sg(t,3,3.6)))));
+  const s=eb(sg(t,4,4.8));X(co.w,640,360,s);X(co.b,0,0,1,GT*.4*DEG-(1-eo(sg(t,4,4.8)))*120);
+  const u=sg(t,4,4.9);V(bu,u>0&&u<1);bu.setAttribute('r',60+420*eo(u));O(bu,1-u);
+ }}
+
+const IC=[
+ p=>{const r=[[30,C.sky],[50,C.pap],[38,C.mint]].map(v=>E('rect',{x:0,y:-v[0],width:20,height:v[0],rx:3,fill:v[1]},p));return t=>r.forEach((e,j)=>X(e,-34+j*24,28,1,0,1+.14*Math.sin(t*2+j*1.5)))},
+ p=>{const r=E('path',{d:'M-38 -8L0 -34L38 -8Z',fill:C.gold,stroke:C.ink,'stroke-width':3,'stroke-linejoin':'round'},p);[-26,-6,14].forEach(x=>E('rect',{x,y:-4,width:12,height:34,rx:2,fill:C.pap},p));E('rect',{x:-40,y:30,width:80,height:8,rx:3,fill:C.pap},p);return t=>X(r,0,Math.sin(t*2.5)*3)},
+ p=>{const q=E('g',{},p);[[65,C.coral,0],[57,C.gold,65],[41,C.mint,122]].forEach(v=>E('circle',{r:26,fill:'none',stroke:v[1],'stroke-width':16,'stroke-dasharray':v[0]+' '+(163.4-v[0]),'stroke-dashoffset':-v[2]},q));return t=>X(q,0,0,1,t*45)},
+ p=>{const s=E('g',{},p);E('path',{d:'M0 -40L32 -27V3C32 24 14 36 0 44C-14 36 -32 24 -32 3V-27Z',fill:C.sky,stroke:C.pap,'stroke-width':4,'stroke-linejoin':'round'},s);E('path',{d:'M-14 2L-4 13L16 -10',stroke:C.ink,'stroke-width':7,...ST},s);return t=>X(s,0,0,1+.06*Math.sin(t*3))},
+ p=>{const s=E('g',{},p);E('path',{d:'M-40 -10H-26M-44 4H-30M-38 18H-24',stroke:C.sky,'stroke-width':4,'stroke-linecap':'round'},s);const b=E('path',{d:'M8 -42L-20 6H-2L-8 42L22 -10H3Z',fill:C.gold,stroke:C.pap,'stroke-width':3,'stroke-linejoin':'round'},p);return t=>{X(b,0,0,1+.1*Math.abs(Math.sin(t*4)));O(s,.4+.6*Math.abs(Math.sin(t*5)))}},
+ p=>{E('circle',{cy:-14,r:18,fill:C.pap},p);E('path',{d:'M-30 40C-30 14 30 14 30 40Z',fill:C.pap},p);const d=[C.coral,C.mint,C.gold].map(c=>E('circle',{r:6,fill:c,stroke:C.ink,'stroke-width':2},p));return t=>d.forEach((e,j)=>{const a=t*(1.6+j*.5)+j*2.1;X(e,Math.cos(a)*34,-14+Math.sin(a)*30)})}
+];
+
+function s2(g){
+ const ring=E('circle',{r:216,transform:'translate(640 360) rotate(-90)',stroke:C.gold,'stroke-width':8,fill:'none'},g);
+ const rp=[0,1,2].map(()=>E('circle',{cx:640,cy:360,fill:'none',stroke:C.gold,'stroke-width':6},g));
+ const co=core(g),cols=[C.sky,C.mint,C.lil,C.coral,C.sky,C.lil];
+ const og=cols.map((c,i)=>{const w=E('g',{},g),b=E('path',{d:gear(12,62,80),fill:c,stroke:C.ink,'stroke-width':5,'stroke-linejoin':'round'},w),ic=E('g',{},w);E('circle',{r:50,fill:C.bg,stroke:C.ink,'stroke-width':4},ic);return{w,b,u:IC[i](ic),th:(-90+i*60)*Math.PI/180}});
+ og.forEach(o=>{o.p=E('circle',{r:11,fill:C.pap,stroke:C.gold,'stroke-width':5},g);o.bu=E('circle',{fill:'none',stroke:C.pap,'stroke-width':5},g)});
+ return t=>{
+  const rc=GT*.4,sy=t>10.3?.025*Math.sin((t-10.3)*4):0;
+  X(co.w,640,360,1+sy);X(co.b,0,0,1,rc*DEG);
+  og.forEach((o,i)=>{
+   const u=eo(sg(t,.5+i*.5,1.4+i*.5)),d=216+(1-u)*440,x=640+d*Math.cos(o.th),y=360+d*Math.sin(o.th);
+   const tt=t-(4.8+i*.8),fl=tt>0&&tt<.5?.07*Math.sin(tt/.5*Math.PI):0;
+   X(o.w,x,y,1+fl+sy);X(o.b,0,0,1,((24*(o.th-rc)+12*(o.th+Math.PI)-Math.PI)/12)*DEG);o.u(GT);
+   const p=sg(t,4.2+i*.8,4.8+i*.8),r=eo(p)*216;V(o.p,p>0&&p<1);X(o.p,640+r*Math.cos(o.th),360+r*Math.sin(o.th));
+   const w=sg(t,4.8+i*.8,5.4+i*.8);V(o.bu,w>0&&w<1);o.bu.setAttribute('cx',x);o.bu.setAttribute('cy',y);o.bu.setAttribute('r',60+50*w);O(o.bu,1-w);
+  });
+  TR(ring,eio(sg(t,9,10.4)));
+  rp.forEach((e,k)=>{const a=t-10.2-k*.6,u=(a%1.8)/1.8;V(e,a>0);e.setAttribute('r',140+520*u);O(e,.7*(1-u))});
+ }}
+
+const S=[s1,s2].map(f=>{const g=E('g',{},svg);return{g,u:f(g)}});
+const ir1=E('circle',{cx:640,cy:360,r:0,fill:C.coral},svg),ir2=E('circle',{cx:640,cy:360,r:0,fill:C.gold},svg);
+const dots=[0,1].map(i=>E('circle',{cx:627+i*26,cy:696,r:4.5,fill:C.pap},svg));
+
+function render(T){
+ GT=T;
+ const rawI=T<DU[0]?0:1;
+ const i=Math.min(S.length-1,Math.max(0,rawI));
+ const t=i?T-DU[0]:T,D=DU[i];
+ S.forEach((s,j)=>O(s.g,j==i?1:0));S[i].u(t);
+ am.forEach(a=>X(a[0],a[1]+Math.sin(T*.4+a[3])*26,a[2]+Math.cos(T*.3+a[3]*2)*18,1,T*(a[3]%2?14:-14)));
+ X(bc,640,360,1+Math.sin(T*.8)*.025);
+ const p=Math.max(sg(t,D-.6,D),1-sg(t,0,.6));
+ ir1.setAttribute('r',1000*eio(cl(p*1.3)));ir2.setAttribute('r',1000*eio(p));
+ dots.forEach((d,j)=>{d.setAttribute('r',j==i?7:4.5);d.setAttribute('fill',j==i?C.gold:C.pap);O(d,j==i?1:.3)});
+}
+
+let T=0,paused=false,last=performance.now();
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){T=DU[0]+12.5;paused=true}
+function loop(now){if(!paused)T=(T+Math.min(.1,(now-last)/1000))%TOT;last=now;render(T);_raf=requestAnimationFrame(loop)}
+const tog=()=>{paused=!paused};
+svg.addEventListener('click',tog);
+svg.addEventListener('keydown',e=>{if(e.key==' '||e.key=='Enter'){e.preventDefault();tog()}});
+svg.addEventListener('slide-deactivate',()=>{paused=true});
+svg.addEventListener('slide-activate',()=>{T=0;last=performance.now();paused=false});
+requestAnimationFrame(loop);
+})();
+</script>
+
+<!-- ============================================================
+     SLIDE 5 — QUANT MEETS AI ANIMATION (5 scenes, camera pan)
+     ============================================================ -->
+<script>
+(function(){
+const NS='http://www.w3.org/2000/svg',svg=document.getElementById('ai-market');
+if(!svg) return;
+const E=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const cl=x=>x<0?0:x>1?1:x,sg=(t,a,b)=>cl((t-a)/(b-a));
+const eo=x=>1-(1-x)**3,eio=x=>x<.5?4*x**3:1-(-2*x+2)**3/2,eb=x=>1+2.70158*(x-1)**3+1.70158*(x-1)**2;
+const X=(e,x,y,s=1,r=0,sy=s)=>e.setAttribute('transform',`translate(${x} ${y}) rotate(${r}) scale(${s} ${sy})`);
+const O=(e,v)=>e.setAttribute('opacity',v);
+const V=(e,v)=>e.style.visibility=v?'visible':'hidden';
+const TR=(e,p)=>{const L=e._L||(e._L=e.getTotalLength());e.style.strokeDasharray=L+' '+L;e.style.strokeDashoffset=L*(1-p);V(e,p>0)};
+const PP=(e,f)=>{const L=e._L||(e._L=e.getTotalLength());return e.getPointAtLength(L*f)};
+/* DARK THEME */
+const C={bg:'#0a0a14',card:'#14141f',ink:'#f4f7fb',indigo:'#6a5fff',pink:'#ff4f8b',yellow:'#ffd23f',teal:'#12c2b0',soft:'#2a2a40'};
+const I={stroke:C.ink,'stroke-width':4,'stroke-linejoin':'round'},ST={fill:'none','stroke-linecap':'round','stroke-linejoin':'round'};
+const R=(a,p)=>E('rect',a,p),pop=(t,a,d=.5)=>eb(sg(t,a,a+d));
+const SPK='M0 -40Q5 -5 40 0Q5 5 0 40Q-5 -5 -40 0Q-5 -5 0 -40Z';
+const K=[[640,360],[1920,360],[3200,360],[1280,1080],[2560,1080]],P=4.8,TOT=29.5;
+
+const df=E('defs',{},svg),pat=E('pattern',{id:'dg2',width:36,height:36,patternUnits:'userSpaceOnUse'},df);E('circle',{cx:18,cy:18,r:2.4,fill:C.indigo,opacity:.14},pat);
+E('rect',{width:1280,height:720,fill:C.bg},svg);E('rect',{width:1280,height:720,fill:'url(#dg2)'},svg);
+const wd=E('g',{},svg);
+const th=['M640 360H3200C3200 720 1280 720 1280 1080H2560'].map(d=>[E('path',{d,stroke:C.ink,'stroke-width':30,...ST},wd),E('path',{d,stroke:C.pink,'stroke-width':16,...ST},wd)])[0];
+const card=g=>{R({x:134,y:114,width:1040,height:520,rx:30,fill:C.indigo},g);R({x:120,y:100,width:1040,height:520,rx:30,fill:C.card,stroke:C.ink,'stroke-width':5},g);[C.pink,C.yellow,C.teal].forEach((c,i)=>E('circle',{cx:158+i*24,cy:130,r:7,fill:c,...I,'stroke-width':3},g))};
+
+function s0(g){
+ card(g);
+ const pts=[...Array(16)].map((_,i)=>[220+i*30,470-i*10+36*Math.sin(i*1.9)]);
+ const fz=R({width:360,height:380,rx:22,fill:C.yellow,opacity:.55},g);
+ const ds=pts.map(()=>E('circle',{r:9,fill:C.indigo,...I,'stroke-width':3},g));
+ const bd=E('path',{d:'M700 318L1080 135V245Z',fill:C.pink,opacity:0},g),ln=E('path',{d:'M200 486L1080 190',stroke:C.pink,'stroke-width':9,...ST},g);
+ const en=E('circle',{r:15,fill:C.pink,...I},g),pg=E('circle',{cx:1080,cy:190,fill:'none',stroke:C.pink,'stroke-width':5},g);
+ return t=>{
+  ds.forEach((d,i)=>X(d,pts[i][0],pts[i][1],pop(t,.5+i*.07)));
+  X(fz,740,170,eo(sg(t,1.6,2.2)),0,1);TR(ln,eo(sg(t,1.9,3)));O(bd,.3*sg(t,2.8,3.4));
+  X(en,1080,190,pop(t,2.9,.4));const a=t-3.3,u=(a%1.2)/1.2;V(pg,a>0);pg.setAttribute('r',15+40*u);O(pg,1-u);
+ }}
+
+function s1(g){
+ card(g);
+ const L=[3,5,5,3],xs=[230,380,530,680],cols=[C.teal,C.indigo,C.indigo,C.yellow],nd=[],ed=[];
+ L.forEach((n,l)=>{for(let j=0;j<n;j++)nd.push({l,x:xs[l],y:360+(j-(n-1)/2)*74})});
+ nd.forEach(a=>nd.forEach(b=>{if(b.l==a.l+1)ed.push({l:a.l,e:E('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:C.ink,'stroke-width':2.5,opacity:0},g)})}));
+ nd.forEach(a=>a.e=E('circle',{r:20,fill:cols[a.l],...I},g));
+ const f=x=>360-90*Math.sin((x-830)/46);let d='';for(let x=830;x<=1110;x+=7)d+=(d?'L':'M')+x+' '+f(x).toFixed(1);
+ const dt=[...Array(16)].map((_,i)=>{const x=830+i*18;return[x,f(x)+((i*53)%40-20)]}).map(()=>E('circle',{r:6,fill:C.indigo},g));
+ const cv=E('path',{d,stroke:C.pink,'stroke-width':9,...ST},g),ar=E('path',{d:'M-30 0H30M15 -20L35 0L15 20',stroke:C.ink,'stroke-width':7,...ST},g);
+ return t=>{
+  ed.forEach(o=>O(o.e,.35*sg(t,.4+o.l*.3,.9+o.l*.3)));
+  nd.forEach(a=>{const act=t>1.6?Math.max(0,Math.sin(t*3-a.l*1.1))**2:0;X(a.e,a.x,a.y,pop(t,.3+a.l*.3)*(1+.25*act))});
+  dt.forEach((e,i)=>{const x=830+i*18;X(e,x,f(x)+((i*53)%40-20),pop(t,1.2+i*.05,.4))});
+  TR(cv,eo(sg(t,2,3.2)));X(ar,770+Math.sin(t*5)*5,360,pop(t,1.6,.4));
+ }}
+
+function s2(g){
+ card(g);
+ const rb=E('g',{},g);
+ R({x:-50,y:28,width:100,height:84,rx:20,fill:C.pink,...I},rb);R({x:-66,y:-72,width:132,height:104,rx:28,fill:C.indigo,...I},rb);
+ E('path',{d:'M0 -72V-102',stroke:C.ink,'stroke-width':6,'stroke-linecap':'round'},rb);E('circle',{cy:-108,r:11,fill:C.yellow,...I},rb);
+ const pu=[-30,30].map(x=>{E('circle',{cx:x,cy:-22,r:19,fill:C.card,...I},rb);return E('circle',{cx:x,cy:-22,r:8,fill:C.ink},rb)});
+ E('path',{d:'M-22 10H22',stroke:C.card,'stroke-width':7,'stroke-linecap':'round'},rb);
+ const pn=R({x:520,y:160,width:580,height:290,rx:18,fill:C.card,...I},g);
+ const pt=[...Array(27)].map((_,i)=>[550+i*20,336-i*3+45*Math.sin(i*.8)+20*Math.sin(i*2.1+1)]);
+ const pa=E('path',{d:pt.map((p,i)=>(i?'L':'M')+p[0]+' '+p[1].toFixed(1)).join(''),stroke:C.indigo,'stroke-width':6,...ST},g),tp=E('circle',{r:10,fill:C.yellow,...I},g);
+ const mk=[[4,1],[9,0],[13,1],[17,0],[21,1],[25,0]].map(v=>({i:v[0],dy:v[1]?26:-26,e:E('path',{d:v[1]?'M0 -14L14 12H-14Z':'M0 14L14 -12H-14Z',fill:v[1]?C.teal:C.pink,...I},g)}));
+ const A=['M395 270C440 215 480 215 515 240','M515 350C480 385 440 385 395 330'].map(d=>E('path',{d,stroke:C.ink,'stroke-width':5,'stroke-dasharray':'2 12',...ST},g));
+ const da=E('circle',{r:9,fill:C.pink,...I},g),dc=E('circle',{r:9,fill:C.yellow,...I},g);
+ const eq=E('path',{d:'M540 575C640 575 660 540 740 545S860 510 940 505S1040 480 1090 485',stroke:C.teal,'stroke-width':9,...ST},g),cn=E('circle',{r:17,fill:C.yellow,...I},g);
+ return t=>{
+  X(rb,320,350+Math.sin(t*3)*5,pop(t,.3,.6));pu.forEach(p=>X(p,Math.sin(t*2.2)*5,Math.cos(t*1.7)*3));O(pn,sg(t,.5,1));
+  const p=eo(sg(t,1.2,3.4)),q=PP(pa,p);TR(pa,p);V(tp,p>0);X(tp,q.x,q.y);
+  mk.forEach(m=>X(m.e,pt[m.i][0],pt[m.i][1]+m.dy,eb(sg(p*26,m.i,m.i+.8))));
+  A.forEach(a=>O(a,sg(t,1,1.5)));const f=(t*.8)%1,a1=PP(A[0],f),a2=PP(A[1],1-f);
+  V(da,t>1.5);V(dc,t>1.5);X(da,a1.x,a1.y);X(dc,a2.x,a2.y);
+  TR(eq,eo(sg(t,2.4,3.6)));X(cn,1090,485,pop(t,3.5,.4));
+ }}
+
+const face=(g,x,y,col,hp)=>{const e=E('g',{},g);E('circle',{r:38,fill:col,...I},e);[-13,13].forEach(dx=>E('circle',{cx:dx,cy:-8,r:5,fill:C.ink},e));E('path',{d:hp?'M-16 8Q0 26 16 8':'M-16 20Q0 4 16 20',stroke:C.ink,'stroke-width':5,...ST},e);X(e,x,y);return e};
+function s3(g){
+ card(g);
+ const sh=[-1,1,0].map(k=>{const e=E('g',{},g);R({x:-110,y:-145,width:220,height:290,rx:14,fill:C.card,...I},e);return{e,k}}),dc=sh[2].e;
+ R({x:-90,y:-125,width:90,height:18,rx:6,fill:C.indigo},dc);
+ const hl=[];[170,140,170,120,160,150,90].forEach((w,i)=>{R({x:-90,y:-80+i*30,width:w,height:12,rx:6,fill:C.soft},dc);if(i%2)hl.push([R({width:w,height:18,rx:6,fill:C.yellow,opacity:.85},dc),i])});
+ const pk=E('path',{d:SPK,fill:C.pink,...I},g),sm=[C.yellow,C.indigo].map(c=>E('path',{d:SPK,fill:c,...I},g));
+ const tk=[...Array(8)].map((_,i)=>E('circle',{r:7,fill:i%2?C.indigo:C.pink},g));
+ const fs=face(g,910,290,C.pink,0),fh=face(g,1070,290,C.teal,1);
+ E('rect',{x:890,y:350,width:200,height:36,rx:18,fill:C.card,...I},g);
+ [[906,962,C.pink],[962,1018,C.yellow],[1018,1074,C.teal]].forEach(v=>E('path',{d:`M${v[0]} 368H${v[1]}`,stroke:v[2],'stroke-width':22},g));
+ const kn=E('circle',{r:18,fill:C.card,...I,'stroke-width':5},g);
+ const bb=E('g',{},g);R({x:-80,y:-40,width:160,height:80,rx:28,fill:C.indigo,...I},bb);E('path',{d:'M-40 38L-60 68L-10 38Z',fill:C.indigo,...I},bb);
+ const bd=[-30,0,30].map(x=>E('circle',{cx:x,r:9,fill:C.card},bb));
+ return t=>{
+  sh.forEach(o=>X(o.e,300+o.k*16,360,pop(t,.3+Math.abs(o.k)*.1,.5),o.k*6));
+  hl.forEach((h,j)=>X(h[0],-90,-83+h[1]*30,eo(sg(t,1.2+j*.5,1.7+j*.5)),0,1));
+  X(pk,625,360,1.6*pop(t,.6,.5)*(1+.08*Math.sin(t*5)),t*30);
+  sm.forEach((s,i)=>{const a=t*1.5+i*3.1;X(s,625+Math.cos(a)*75,360+Math.sin(a)*60,.5*pop(t,1,.4)*(1+.3*Math.sin(t*6+i)),t*40)});
+  tk.forEach((e,i)=>{const f=(t*.9+(i%4)/4)%1,x=i<4?440+f*145:665+f*190;V(e,t>1.2);X(e,x,360+Math.sin(f*9+i)*14)});
+  X(fs,910,290,pop(t,1.4,.4));X(fh,1070,290,pop(t,1.6,.4));O(kn,1);
+  const q=Math.max(0,t-2.2);X(kn,920+120*(1-Math.exp(-3*q)*Math.cos(6*q)),368,pop(t,1.8,.3));
+  X(bb,990,510,pop(t,2.6,.5));bd.forEach((d,j)=>X(d,-30+j*30,Math.sin(t*6-j)*6));
+ }}
+
+function s4(g){
+ card(g);
+ const xs=[270,520,770,1020],AR=[.9,1.6,2.3,3];
+ const rail=E('path',{d:'M180 360H1100',stroke:C.ink,'stroke-width':8,'stroke-dasharray':'2 18',...ST},g);
+ const pl=xs.map((x,i)=>{const e=E('g',{},g);E('circle',{r:70,fill:C.card,...I,'stroke-width':5},e);const c=E('g',{},e);
+  if(i==0){R({x:-28,y:-20,width:56,height:44,fill:C.indigo,...I},c);E('ellipse',{cy:24,rx:28,ry:10,fill:C.indigo,...I},c);E('ellipse',{cy:-20,rx:28,ry:10,fill:C.yellow,...I},c);E('path',{d:'M-28 2Q0 14 28 2',stroke:C.ink,'stroke-width':4,fill:'none'},c)}
+  if(i==1){E('circle',{cx:-6,cy:-6,r:24,fill:C.soft,...I,'stroke-width':5},c);E('path',{d:'M-18 -6H6M-18 6H-2',stroke:C.ink,'stroke-width':4,'stroke-linecap':'round'},c);E('path',{d:'M12 12L32 32',stroke:C.pink,'stroke-width':11,'stroke-linecap':'round'},c)}
+  if(i==2)[[-30,24,C.teal],[-8,42,C.pink],[14,34,C.indigo]].forEach(v=>R({x:v[0],y:30-v[1],width:20,height:v[1],rx:3,fill:v[2],...I,'stroke-width':3},c));
+  if(i==3){E('circle',{r:32,fill:C.yellow,...I},c);E('path',{d:'M0 0L32 0A32 32 0 0 0 0 -32Z',fill:C.pink,...I},c);E('path',{d:'M0 0L0 32A32 32 0 0 1 -32 0Z',fill:C.indigo,...I},c)}
+  const ck=E('g',{},g);E('circle',{r:22,fill:C.teal,...I},ck);E('path',{d:'M-9 1L-2 9L10 -7',stroke:C.ink,'stroke-width':6,...ST},ck);
+  return{e,ck,x}});
+ const ag=E('g',{},g);E('circle',{r:32,fill:C.pink,...I},ag);[-11,11].forEach(x=>E('circle',{cx:x,cy:-4,r:8,fill:C.card},ag).after=0);[-11,11].forEach(x=>E('circle',{cx:x,cy:-3,r:3.5,fill:C.ink},ag));E('path',{d:'M-12 14Q0 22 12 14',stroke:C.ink,'stroke-width':4,...ST},ag);
+ const lp=E('path',{d:'M1020 450C1020 570 270 570 270 450',stroke:C.ink,'stroke-width':20,...ST},g),lq=E('path',{d:'M1020 450C1020 570 270 570 270 450',stroke:C.pink,'stroke-width':10,...ST},g),ah=E('path',{d:'M0 -22L22 12H-22Z',fill:C.pink,...I},g);
+ return t=>{
+  O(rail,sg(t,0,.5));
+  let ax=180,pv=180;xs.forEach((x,i)=>{ax+=(x-pv)*eio(sg(t,AR[i]-.9,AR[i]));pv=x});
+  X(ag,ax,250+Math.sin(t*4)*5,pop(t,.2,.5));
+  pl.forEach((o,i)=>{const b=sg(t-AR[i],0,.5);X(o.e,o.x,360,pop(t,.2+i*.12,.5)*(1+.15*Math.sin(b*Math.PI)));X(o.ck,o.x+52,300,pop(t,AR[i]+.1,.4))});
+  const p=eo(sg(t,3,3.8));TR(lp,p);TR(lq,p);X(ah,270,442,pop(t,3.7,.3));
+ }}
+
+const SU=[s0,s1,s2,s3,s4].map((f,i)=>f(E('g',{transform:`translate(${K[i][0]-640} ${K[i][1]-360})`},wd)));
+const th2=[0,1,2].map(()=>E('circle',{r:15,fill:C.yellow,...I},wd));
+const sp=[[900,10],[1920,-20],[2940,10],[900,1430],[1920,1460],[2940,1430]].map(p=>[E('path',{d:SPK,fill:C.yellow,...I},wd),p]);
+const dots=[0,1,2,3,4].map(i=>E('circle',{cx:640+(i-2)*24,cy:702,r:5,fill:C.ink},svg));
+const wp=[...Array(8)].map((_,i)=>R({width:161,height:720,fill:[C.indigo,C.pink,C.yellow][i%3]},svg));
+
+function cam(T){let x=K[0][0],y=K[0][1];for(let j=0;j<4;j++){const m=eio(sg(T,(j+1)*P-.9,(j+1)*P));x+=(K[j+1][0]-K[j][0])*m;y+=(K[j+1][1]-K[j][1])*m}
+ const u=eio(sg(T,5*P,5*P+1.6));return[x-640*u,y-360*u,1-.667*u]}
+function render(T){
+ const[cx,cy,z]=cam(T),f=T-5*P;
+ wd.setAttribute('transform',`translate(640 360) scale(${z}) translate(${-cx} ${-cy})`);
+ pat.setAttribute('x',-cx*.25);pat.setAttribute('y',-cy*.25);
+ SU.forEach((u,i)=>u(T-i*P-(i?0:.6)));
+ const tp=eio(sg(f,1,3));th.forEach(e=>TR(e,tp));
+ th2.forEach((e,k)=>{const q=PP(th[1],((f*.12)+k/3)%1);V(e,f>3);X(e,q.x,q.y)});
+ sp.forEach((s,i)=>X(s[0],s[1][0],s[1][1],2.2*pop(f,1.2+i*.12,.5)*(.85+.15*Math.sin(T*4+i)),T*25));
+ let a=f>0?-1:0;if(f<=0)for(let j=0;j<4;j++)if(T>=(j+1)*P-.45)a=j+1;
+ dots.forEach((d,j)=>{const on=a<0||j==a;d.setAttribute('r',on?7:5);d.setAttribute('fill',on?C.pink:C.ink);O(d,on?1:.25)});
+ const p=Math.max(sg(T,TOT-.9,TOT),1-sg(T,0,.9));
+ wp.forEach((r,i)=>X(r,i*160,0,1,0,eio(cl(p*1.6-i*.08))));
+}
+
+let T=0,paused=false,last=performance.now();
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){T=5*P+4;paused=true}
+function loop(now){if(!paused)T=(T+Math.min(.1,(now-last)/1000))%TOT;last=now;render(T);_raf=requestAnimationFrame(loop)}
+const tog=()=>{paused=!paused};
+svg.addEventListener('click',tog);
+svg.addEventListener('keydown',e=>{if(e.key==' '||e.key=='Enter'){e.preventDefault();tog()}});
+svg.addEventListener('slide-deactivate',()=>{paused=true});
+svg.addEventListener('slide-activate',()=>{T=0;last=performance.now();paused=false});
+requestAnimationFrame(loop);
+})();
+</script>
+
+<script src="./_shared/runtime.js"></script>
+<!-- PATCH: re-trigger stagger-list children on slide active + pause/restart SVG animations + canvas engine -->
+<script>
+addEventListener('DOMContentLoaded', () => {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+
+  // Activate SVGs inside the active slide; deactivate SVGs inside all others.
+  let lastActiveIdx = -1;
+  function syncAnimations() {
+    const active = slides.findIndex(s => s.classList.contains('active'));
+    if (active === -1 || active === lastActiveIdx) return;
+    lastActiveIdx = active;
+    slides.forEach((s, i) => {
+      const svgs = s.querySelectorAll('svg');
+      if (i === active) {
+        svgs.forEach(svg => svg.dispatchEvent(new CustomEvent('slide-activate')));
+      } else {
+        svgs.forEach(svg => svg.dispatchEvent(new CustomEvent('slide-deactivate')));
+      }
+    });
+    // Canvas engine too
+    const engine = window.__canvasEngine;
+    if (engine) {
+      const activeSlide = slides[active];
+      if (activeSlide && activeSlide.getAttribute('data-anims') !== 'empty') {
+        engine.mount(active);
+      } else {
+        engine.unmount && engine.unmount();
+      }
+    }
+  }
+
+  // Initial state
+  syncAnimations();
+
+  // --- Trigger source 1: MutationObserver on .slide class changes ---
+  const mo = new MutationObserver(muts => {
+    muts.forEach(m => {
+      if (m.type === 'attributes' && m.attributeName === 'class') {
+        const el = m.target;
+        if (el.classList && el.classList.contains('slide')) {
+          // stagger + data-anim re-trigger
+          if (el.classList.contains('active')) {
+            el.querySelectorAll('.stagger-item').forEach((c, i) => {
+              c.style.animation = 'none'; void c.offsetWidth; c.style.animation = '';
+              c.style.animationDelay = (0.05 + i*0.10) + 's';
+            });
+            el.querySelectorAll('[data-anim]').forEach(c => {
+              const a = c.getAttribute('data-anim');
+              c.classList.remove('anim-' + a); void c.offsetWidth; c.classList.add('anim-' + a);
+            });
+          }
+          syncAnimations();
+        }
+      }
+    });
+  });
+  slides.forEach(s => mo.observe(s, { attributes: true }));
+
+  // --- Trigger source 2: hashchange (runtime.go updates the hash) ---
+  addEventListener('hashchange', () => {
+    // runtime.go calls hash replaceState AFTER class toggles; defer one frame
+    requestAnimationFrame(syncAnimations);
+  });
+
+  // --- Trigger source 3: Monkey-patch runtime.go (most reliable) ---
+  const rt = window.deckRuntime || window.runtime;
+  if (rt && typeof rt.go === 'function') {
+    const origGo = rt.go.bind(rt);
+    rt.go = function(n, fromRemote) {
+      const ret = origGo(n, fromRemote);
+      requestAnimationFrame(syncAnimations);
+      return ret;
+    };
+  }
+
+  // --- Trigger source 4: Periodic fallback poll (catches anything missed) ---
+  setInterval(syncAnimations, 500);
+});
+</script>
+<script>
+(function () {
+  window.addEventListener('message', function (e) {
+    if (!e.data || e.data.type !== 'quant-deck-navigate') return;
+    const key = e.data.key;
+    if (!['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', 'PageDown', 'PageUp', 'Home', 'End'].includes(key)) return;
+    document.dispatchEvent(new KeyboardEvent('keydown', {
+      key: key,
+      bubbles: true,
+      cancelable: true
+    }));
+  });
+})();
+</script>
+</body>
+</html>
