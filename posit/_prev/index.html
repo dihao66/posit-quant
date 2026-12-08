@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="x-content-type" content="presentation" />
+<meta name="x-presentation-version" content="1.0" />
+<meta name="x-presentation-indicator" content="deck-stage .slide" />
+<title>Posit 企业级数据科学平台</title>
+<link rel="stylesheet" href="../_shared/fonts.css">
+<link rel="stylesheet" href="../_shared/base.css">
+<style>
+:root { --bg:#071525; --text-1:#f4f7fb; --text-2:#b7c6d4; --accent:#2ec4b6; }
+html, body { background:#071525; color:#f4f7fb; margin:0; }
+.slide { background:#071525 !important; color:#f4f7fb !important; }
+.slide.split {
+  display:grid; grid-template-columns:1fr 1px 1fr;
+  padding:0 !important; overflow:hidden; height:100%;
+}
+.slide.split .left {
+  padding:clamp(40px, 3.2vw, 76px);
+  display:flex; flex-direction:column; justify-content:center; height:100%; overflow:hidden;
+}
+.slide.split .right { position:relative; height:100%; background:#071525; overflow:hidden; }
+.slide.split .divider-rule { background:rgba(255,255,255,.12); width:1px; height:100%; }
+.slide.split svg.stage { position:absolute; inset:0; width:100%; height:100%; display:block; background:#071525; }
+.right-caption, .right-tag {
+  position:absolute; font-family:'IBM Plex Mono','Microsoft YaHei',monospace;
+  letter-spacing:.14em; font-size:12px;
+}
+.right-caption { bottom:22px; left:24px; color:#8aa0b5; }
+.right-tag { top:20px; left:24px; color:#5d7690; letter-spacing:.22em; }
+.kicker {
+  font-size:13px; letter-spacing:.22em; color:#8aa0b5;
+  margin:0 0 18px; font-family:'IBM Plex Mono','Microsoft YaHei',monospace;
+}
+.h1 { font-size:clamp(64px, 6vw, 104px); font-weight:900; line-height:.95; letter-spacing:-.04em; margin:0 0 8px; }
+.h2 { font-size:clamp(30px, 2.6vw, 48px); font-weight:800; line-height:1.12; letter-spacing:-.02em; margin:0 0 16px; color:#d7e4ef; }
+.lede { font-size:clamp(16px, 1.15vw, 20px); color:#c5d4e2; line-height:1.5; margin:0; max-width:34em; }
+.divider-accent { height:3px; width:88px; background:#2ec4b6; margin:18px 0; }
+.formula-line {
+  font-family:'IBM Plex Mono','Microsoft YaHei',monospace;
+  font-size:clamp(14px, 1.05vw, 18px); color:#e8eef4;
+  padding:14px 0; border-top:1px solid rgba(255,255,255,.12); border-bottom:1px solid rgba(255,255,255,.12); margin:18px 0;
+}
+.dim2 { color:#8aa0b5; font-size:14px; margin:8px 0 0; }
+.list { margin-top:8px; }
+.item { padding:11px 0; border-bottom:1px solid rgba(255,255,255,.08); }
+.item .n { display:inline-block; min-width:2.4em; margin-right:10px; font-family:'IBM Plex Mono',monospace; color:#2ec4b6; font-size:13px; }
+.item b { color:#f4f7fb; font-size:clamp(20px, 1.5vw, 28px); font-weight:750; }
+.item .sub { display:block; margin:4px 0 0 3em; color:#9eb0c3; font-size:clamp(14px, 1vw, 16px); line-height:1.4; }
+.slide.embed-slide { padding:0 !important; overflow:hidden; background:#071525 !important; }
+.slide.embed-slide .embed-frame { display:block; width:100%; height:100%; border:0; background:#071525; }
+</style>
+</head>
+<body>
+<deck-stage width="1920" height="1080">
+
+<section class="slide split" data-deck-label="介绍">
+  <div class="left">
+    <p class="kicker">明数科技 · 2026 年 11 月</p>
+    <h1 class="h1">Posit</h1>
+    <h2 class="h2">企业级数据科学平台</h2>
+    <div class="divider-accent"></div>
+    <p class="lede">赋能量化投资全流程。从因子研究到生产部署，把安全、合规和可复现放进同一个平台。</p>
+    <p class="formula-line">Workbench · Connect · Package Manager</p>
+    <p class="dim2">方向键看目录。最后一页是方案讲解，旁白使用成片原声。</p>
+  </div>
+  <div class="divider-rule"></div>
+  <div class="right">
+    <svg class="stage" data-stage="cover" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet" role="img" aria-label="方案封面"></svg>
+    <div class="right-tag">SCHEME</div>
+    <div class="right-caption">研究 · 发布 · 治理 · 落地</div>
+  </div>
+</section>
+
+<section class="slide split" data-deck-label="目录">
+  <div class="left">
+    <p class="kicker">目录</p>
+    <h2 class="h2">四段讲解，<br>按方案的顺序讲完。</h2>
+    <div class="list">
+      <div class="item"><span class="n">01</span><b>产品是什么</b><span class="sub">内网里的平台、三件套，以及一个新因子怎么走完。</span></div>
+      <div class="item"><span class="n">02</span><b>为什么值得用</b><span class="sub">环境、交付、审计，以及研究员、管理层、IT 各自省下什么。</span></div>
+      <div class="item"><span class="n">03</span><b>优势在哪里</b><span class="sub">相对自己搭建、安全合规，以及不替代交易系统的边界。</span></div>
+      <div class="item"><span class="n">04</span><b>落地与下一步</b><span class="sub">POC、团队试点、推广。投产节奏以 POC 评估为准。</span></div>
+    </div>
+  </div>
+  <div class="divider-rule"></div>
+  <div class="right">
+    <svg class="stage" data-stage="toc" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet" role="img" aria-label="目录"></svg>
+    <div class="right-tag">CONTENTS</div>
+    <div class="right-caption">下一页开始讲解</div>
+  </div>
+</section>
+
+<section class="slide embed-slide" data-deck-label="讲解">
+  <iframe class="embed-frame" src="./film.html" title="Posit 方案讲解" allow="autoplay; fullscreen" allowfullscreen></iframe>
+</section>
+
+</deck-stage>
+<script src="stage.js"></script>
+<script src="../_shared/runtime.js"></script>
+<script>
+(function () {
+  var slides = Array.prototype.slice.call(document.querySelector('deck-stage').querySelectorAll(':scope > .slide'));
+  var last = -1;
+  function sync() {
+    var active = -1;
+    for (var i = 0; i < slides.length; i++) if (slides[i].classList.contains('active')) active = i;
+    if (active < 0 || active === last) return;
+    last = active;
+    slides.forEach(function (s, i) {
+      var on = i === active;
+      s.querySelectorAll('svg[data-stage]').forEach(function (svg) {
+        svg.dispatchEvent(new CustomEvent(on ? 'slide-activate' : 'slide-deactivate'));
+      });
+      s.querySelectorAll('iframe.embed-frame').forEach(function (frame) {
+        if (frame.contentWindow) frame.contentWindow.postMessage({ type: 'posit-film', active: on }, '*');
+      });
+    });
+  }
+  var mo = new MutationObserver(sync);
+  slides.forEach(function (s) { mo.observe(s, { attributes: true, attributeFilter: ['class'] }); });
+  sync();
+  window.addEventListener('message', function (e) {
+    if (!e.data || e.data.type !== 'quant-deck-navigate') return;
+    var key = e.data.key;
+    if (['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','PageDown','PageUp','Home','End'].indexOf(key) < 0) return;
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: key, bubbles: true, cancelable: true }));
+  });
+})();
+</script>
+</body>
+</html>
