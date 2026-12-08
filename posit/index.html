@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-content-type" content="presentation" />
+<meta name="x-presentation-version" content="1.0" />
+<meta name="x-presentation-indicator" content="deck-stage .slide" />
+<title>明数科技 × Posit · 量化投资解决方案</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=Source+Code+Pro:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../_shared/base.css">
+<style>
+:root {
+  --bg:#ffffff; --text-1:#213d4f; --text-2:#5e6b78; --accent:#447099;
+  --navy:#213d4f; --ink:#17212b; --blue:#447099; --vib:#3276b5; --b10:#ebedf4; --b0:#d1dbe5; --b1:#a2b8cb;
+  --org:#ee6331; --grn:#72994e; --teal:#419599; --yel:#f4c540;
+  --ff:'Open Sans','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif;
+  --mono:'Source Code Pro',Consolas,'Microsoft YaHei',monospace;
+  --font-sans:var(--ff);
+}
+html, body { background:#fff; color:var(--navy); font-family:var(--ff); }
+.slide { background:#fff !important; color:var(--navy) !important; }
+
+/* split layout (same skeleton as the reference deck) */
+.slide.split { display:grid; grid-template-columns:1fr 1px 1fr; padding:0 !important; overflow:hidden; height:100%; }
+.slide.split .left { padding:clamp(36px,4vw,88px); display:flex; flex-direction:column; justify-content:center; overflow:hidden; }
+.slide.split .right { position:relative; overflow:hidden; }
+.slide.split .divider-rule { background:#e3e7ee; }
+.slide.split svg.stage { position:absolute; inset:0; width:100%; height:100%; display:block; }
+.right-tag, .right-caption { position:absolute; font-family:var(--mono); font-size:clamp(10px,.75vw,13px); letter-spacing:.2em; }
+.right-tag { top:clamp(12px,1.2vw,24px); left:clamp(14px,1.3vw,28px); }
+.right-caption { bottom:clamp(12px,1.2vw,24px); left:clamp(14px,1.3vw,28px); }
+
+.topline { position:absolute; top:clamp(18px,1.8vw,36px); left:clamp(36px,4vw,88px); display:flex; align-items:center; gap:12px; }
+.topline img.logo { height:clamp(32px,2.4vw,42px); width:auto; display:block; }
+.topline span { color:#8a96a3; font-size:clamp(12px,.85vw,15px); padding-left:12px; border-left:1px solid #dde3ea; }
+.right-logo { position:absolute; top:clamp(14px,1.4vw,26px); left:clamp(16px,1.5vw,28px); height:clamp(28px,2.2vw,38px); width:auto; }
+
+.kicker { font-family:var(--mono); font-size:clamp(11px,.85vw,15px); letter-spacing:.2em; color:var(--blue); font-weight:600; margin:0 0 clamp(12px,1.1vw,22px); text-transform:uppercase; }
+.h1 { font-size:clamp(44px,4.6vw,92px); font-weight:800; line-height:1.08; letter-spacing:-.01em; margin:0 0 clamp(10px,.9vw,18px); color:var(--navy); }
+.h2 { font-size:clamp(26px,2.4vw,46px); font-weight:800; line-height:1.2; margin:0 0 clamp(10px,.8vw,16px); color:var(--navy); }
+.grad { background:linear-gradient(90deg,#447099,#419599 55%,#72994e); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.lede { font-size:clamp(15px,1.15vw,21px); color:#5e6b78; line-height:1.7; margin:0; max-width:34em; }
+.divider-accent { width:clamp(60px,5vw,96px); height:5px; border-radius:3px; background:var(--blue); margin:clamp(14px,1.3vw,26px) 0; }
+.formula-line { font-family:var(--mono); font-size:clamp(13px,1vw,18px); color:var(--navy); font-weight:600; padding:clamp(10px,.8vw,16px) 0; margin:clamp(16px,1.4vw,28px) 0;
+  border-top:1px solid #e3e7ee; border-bottom:1px solid #e3e7ee; letter-spacing:.04em; }
+.formula-line i { font-style:normal; color:#b5bfca; padding:0 .5em; }
+.btns { display:flex; gap:12px; flex-wrap:wrap; }
+.btn { font:700 clamp(14px,1vw,18px) var(--ff); border-radius:10px; padding:clamp(10px,.75vw,14px) clamp(18px,1.4vw,26px); cursor:pointer;
+  border:1.5px solid var(--navy); background:#fff; color:var(--navy); text-decoration:none !important; }
+.btn.pri { background:var(--blue); border-color:var(--blue); color:#fff; box-shadow:0 8px 20px rgba(68,112,153,.28); }
+.btn:hover { filter:brightness(1.06); }
+.dim2 { color:#8a96a3; font-size:clamp(12px,.85vw,15px); margin:clamp(18px,1.6vw,30px) 0 0; }
+
+/* contents list */
+.toc { margin-top:clamp(8px,.8vw,16px); }
+.toc a { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:clamp(12px,1vw,20px); padding:clamp(11px,.95vw,18px) clamp(10px,.8vw,16px);
+  border-bottom:1px solid #eef1f5; border-radius:12px; cursor:pointer; color:var(--navy); text-decoration:none !important; transition:background .2s; }
+.toc a:hover { background:#f3f6fa; }
+.toc .n { font-family:var(--mono); color:var(--blue); font-weight:700; font-size:clamp(14px,1vw,18px); }
+.toc b { font-size:clamp(18px,1.4vw,26px); font-weight:800; display:block; }
+.toc small { display:block; color:#6b7885; font-size:clamp(12px,.9vw,16px); margin-top:3px; }
+.toc .tm { font-family:var(--mono); font-size:clamp(12px,.85vw,15px); color:#fff; background:var(--navy); border-radius:999px; padding:4px 12px; white-space:nowrap; }
+.toc a.alt .tm { background:var(--org); }
+.toc a.alt .n { color:var(--org); }
+.hint { color:#8a96a3; font-size:clamp(12px,.85vw,15px); margin-top:clamp(12px,1vw,20px); }
+
+/* full-bleed film */
+.slide.embed-slide { padding:0 !important; overflow:hidden; background:#e4e8ef !important; }
+.slide.embed-slide .embed-frame { display:block; width:100%; height:100%; border:0; }
+
+/* product showcase */
+.slide.show { padding:clamp(26px,2.6vw,56px) clamp(32px,3.4vw,72px) !important; display:grid; grid-template-columns:minmax(0,.86fr) minmax(0,1.6fr);
+  gap:clamp(22px,2.2vw,46px); align-items:center; background:linear-gradient(180deg,#fff 0%,#f6f7fb 100%) !important; }
+.show .col { display:flex; flex-direction:column; min-height:0; }
+.show .h2 { font-size:clamp(24px,2.1vw,40px); }
+.prods { display:flex; flex-direction:column; gap:clamp(8px,.7vw,14px); margin-top:clamp(8px,.8vw,16px); }
+.prod { display:grid; grid-template-columns:auto 1fr; gap:clamp(10px,.9vw,18px); padding:clamp(10px,.9vw,18px) clamp(12px,1vw,20px); border-radius:14px; background:#fff;
+  border:1.5px solid #e3e7ee; cursor:pointer; transition:border-color .25s, box-shadow .25s, opacity .25s; opacity:.62; }
+.prod.on { opacity:1; border-color:var(--c); box-shadow:0 10px 26px rgba(33,61,79,.10); }
+.prod .hx { width:clamp(38px,2.8vw,54px); aspect-ratio:1/1.1547; background:var(--c); clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);
+  display:grid; place-items:center; color:#fff; font-weight:800; font-size:clamp(16px,1.2vw,22px); }
+.prod h4 { margin:0; font-family:var(--mono); font-size:clamp(15px,1.15vw,21px); font-weight:700; color:var(--navy); }
+.prod h4 span { font-family:var(--ff); color:var(--c); font-size:.82em; margin-left:.6em; font-weight:800; white-space:nowrap; display:inline-block; }
+.prod ul { margin:6px 0 0; padding:0 0 0 1.1em; color:#5e6b78; font-size:clamp(12px,.88vw,15.5px); line-height:1.6; display:none; }
+.prod.on ul { display:block; }
+.eco { display:flex; flex-wrap:wrap; gap:6px; margin-top:clamp(12px,1.1vw,22px); }
+.eco span { font-family:var(--mono); font-size:clamp(10.5px,.72vw,13px); font-weight:600; color:var(--navy); background:var(--b10); border-radius:999px; padding:4px 10px; }
+.eco b { width:100%; font-size:clamp(11px,.8vw,14px); color:#8a96a3; font-weight:600; }
+.win { background:#fff; border-radius:16px; overflow:hidden; border:1px solid #dfe4ec; box-shadow:0 24px 60px rgba(23,33,43,.16); }
+.win .db { height:clamp(26px,1.9vw,36px); background:#eef1f6; display:flex; align-items:center; gap:7px; padding:0 14px; font-size:clamp(11px,.75vw,13px); color:#5e6b78; }
+.win .db i { width:10px; height:10px; border-radius:50%; background:#cfd6df; }
+.win .db i:nth-child(1) { background:var(--org); } .win .db i:nth-child(2) { background:var(--yel); } .win .db i:nth-child(3) { background:var(--grn); }
+.win .db span { margin-left:8px; font-family:var(--mono); }
+.win .db b { margin-left:auto; background:var(--org); color:#fff; font-size:11px; padding:2px 9px; border-radius:999px; letter-spacing:.06em; }
+.win video { display:block; width:100%; aspect-ratio:16/9; background:#fff; object-fit:cover; }
+.win .pbar { height:4px; background:#eef1f6; } .win .pbar i { display:block; height:100%; width:0; background:var(--blue); }
+.clips { display:flex; gap:8px; flex-wrap:wrap; margin-top:clamp(10px,.9vw,18px); }
+.clips button { font:600 clamp(12px,.85vw,15px) var(--ff); color:var(--navy); background:#fff; border:1.5px solid #dfe4ec; border-radius:999px; padding:6px 14px; cursor:pointer; }
+.clips button.on { background:var(--navy); border-color:var(--navy); color:#fff; }
+.clipcap { margin:clamp(8px,.7vw,14px) 2px 0; color:#5e6b78; font-size:clamp(13px,.95vw,17px); font-weight:600; }
+.src { margin:6px 2px 0; color:#a0abb7; font-size:clamp(10.5px,.72vw,13px); }
+
+/* entrance animations (same set as the reference deck) */
+@keyframes fadeUp { from { opacity:0; transform:translateY(24px) } to { opacity:1; transform:none } }
+@keyframes fadeDown { from { opacity:0; transform:translateY(-20px) } to { opacity:1; transform:none } }
+@keyframes riseIn { from { opacity:0; transform:translateY(40px); filter:blur(8px) } to { opacity:1; transform:none; filter:none } }
+@keyframes blurIn { from { opacity:0; filter:blur(16px) } to { opacity:1; filter:none } }
+.slide.active .anim-blur-in { animation:blurIn .9s cubic-bezier(.4,0,.2,1) both; }
+.slide.active .anim-rise-in { animation:riseIn .9s cubic-bezier(.4,0,.2,1) both; }
+.slide.active .anim-fade-up { animation:fadeUp .7s cubic-bezier(.4,0,.2,1) both; }
+.slide.active .anim-fade-down { animation:fadeDown .7s cubic-bezier(.4,0,.2,1) both; }
+.slide.active .stagger-item { animation:fadeUp .55s cubic-bezier(.4,0,.2,1) both; }
+.slide.active .anim-rise-in.h2 { animation-delay:.12s; }
+.slide.active .anim-fade-up.lede { animation-delay:.25s; }
+.slide.active .anim-fade-up.formula-line { animation-delay:.35s; }
+.slide.active .anim-fade-up.btns { animation-delay:.45s; }
+.slide.active .anim-fade-up.dim2 { animation-delay:.55s; }
+
+/* deck nav */
+#nav { position:fixed; left:clamp(10px,1vw,20px); bottom:clamp(10px,1vw,20px); z-index:40; display:flex; align-items:center; gap:4px; background:rgba(255,255,255,.92);
+  border:1px solid #e3e7ee; border-radius:999px; padding:4px; box-shadow:0 6px 18px rgba(33,61,79,.10); backdrop-filter:blur(6px); }
+#nav button { font:600 12.5px var(--ff); color:#5e6b78; background:transparent; border:0; border-radius:999px; padding:6px 11px; cursor:pointer; white-space:nowrap; }
+#nav button.on { background:var(--navy); color:#fff; }
+#nav button.ar { font-size:15px; padding:4px 10px; color:var(--navy); }
+#nav.compact { bottom:auto; top:8px; left:auto; right:310px; padding:2px; }
+#nav.compact .pg { display:none; }
+.progress-bar > span { background:var(--blue) !important; }
+</style>
+</head>
+<body>
+<deck-stage width="1920" height="1080">
+
+<!-- 1 · 首页 -->
+<section class="slide split" data-deck-label="首页">
+  <div class="left" style="position:relative">
+    <div class="topline"><img class="logo" src="logo.svg" alt="明数科技 MSTECH.AI"><span>Posit 原厂技术 · 实施与服务</span></div>
+    <p class="kicker" data-anim="blur-in">量化投资解决方案 · 2026</p>
+    <h1 class="h1" data-anim="rise-in">赋能量化投资<br><span class="grad">全流程</span></h1>
+    <h2 class="h2" data-anim="rise-in" style="font-weight:700">Posit 企业级数据科学平台</h2>
+    <div class="divider-accent" data-anim="fade-up"></div>
+    <p class="lede" data-anim="fade-up">部署在贵司内网，从因子研究到生产部署，<br>一个平台做到安全、合规、可复现。</p>
+    <p class="formula-line" data-anim="fade-up">Workbench<i>·</i>Connect<i>·</i>Package Manager</p>
+    <div class="btns" data-anim="fade-up">
+      <a class="btn pri" data-go="3">▶ 观看方案讲解 · 约 4 分钟</a>
+      <a class="btn" data-go="4">查看产品实景</a>
+    </div>
+    <p class="dim2" data-anim="fade-up">方向键或左下角导航翻页</p>
+  </div>
+  <div class="divider-rule"></div>
+  <div class="right">
+    <svg class="stage" data-stage="cover" viewBox="0 0 800 900" preserveAspectRatio="xMidYMid meet" role="img" aria-label="封面动画"></svg>
+    <img class="right-logo" src="logo-light.svg" alt="明数科技 MSTECH.AI">
+    <div class="right-caption" style="color:#a2b8cb">研究 · 发布 · 治理 · 安全</div>
+  </div>
+</section>
+
+<!-- 2 · 目录 -->
+<section class="slide split" data-deck-label="目录">
+  <div class="left">
+    <p class="kicker" data-anim="fade-down">目录 · Contents</p>
+    <h2 class="h2" data-anim="rise-in">四个章节，约 4 分钟</h2>
+    <div class="toc">
+      <a class="stagger-item" data-scene="platform"><span class="n">01</span><span><b>产品是什么</b><small>内网里的平台、三大产品，以及一个新因子怎么走完全程</small></span><span class="tm" data-t="platform">--:--</span></a>
+      <a class="stagger-item" data-scene="daily"><span class="n">02</span><span><b>为什么值得用</b><small>环境、交付、审计，研究员、管理层、IT 各自省下什么</small></span><span class="tm" data-t="daily">--:--</span></a>
+      <a class="stagger-item" data-scene="diy"><span class="n">03</span><span><b>优势在哪里</b><small>相对自建、私有化安全、合规对照，以及平台边界</small></span><span class="tm" data-t="diy">--:--</span></a>
+      <a class="stagger-item" data-scene="path"><span class="n">04</span><span><b>落地与下一步</b><small>POC → 团队试点 → 全面推广，每一步都能停下来看效果</small></span><span class="tm" data-t="path">--:--</span></a>
+      <a class="stagger-item alt" data-go="4"><span class="n">+</span><span><b>产品实景</b><small>Posit 官方产品演示，可自由浏览</small></span><span class="tm">浏览</span></a>
+    </div>
+    <p class="hint">点击任一章节，直接从该处开始讲解。</p>
+  </div>
+  <div class="divider-rule"></div>
+  <div class="right">
+    <svg class="stage" data-stage="toc" viewBox="0 0 800 900" preserveAspectRatio="xMidYMid meet" role="img" aria-label="量化工作流动画"></svg>
+    <div class="right-tag" style="color:#8a96a3">WORKFLOW</div>
+  </div>
+</section>
+
+<!-- 3 · 方案讲解 -->
+<section class="slide embed-slide" data-deck-label="方案讲解">
+  <iframe class="embed-frame" id="film" src="./film.html" title="Posit 量化投资解决方案 · 方案讲解" allow="autoplay; fullscreen" allowfullscreen></iframe>
+</section>
+
+<!-- 4 · 产品实景 -->
+<section class="slide show" data-deck-label="产品实景">
+  <div class="col">
+    <p class="kicker" data-anim="fade-down">产品实景 · Posit 官方演示</p>
+    <h2 class="h2" data-anim="rise-in">Posit Team：一个平台，三大产品</h2>
+    <div class="prods" id="prods"></div>
+    <div class="eco"><b>生态集成</b><span>Snowflake</span><span>Databricks</span><span>Kubernetes</span><span>Slurm</span><span>AWS / Azure / GCP</span><span>Git</span><span>AD / LDAP / SAML / OIDC</span><span>ODBC 驱动</span></div>
+  </div>
+  <div class="col">
+    <div class="win">
+      <div class="db"><i></i><i></i><i></i><span id="winUrl"></span><b>官方产品实景</b></div>
+      <video id="showVid" muted playsinline preload="auto"></video>
+      <div class="pbar"><i id="showBar"></i></div>
+    </div>
+    <div class="clips" id="clips"></div>
+    <p class="clipcap" id="clipCap"></p>
+    <p class="src">画面来源：posit.co 官方产品演示。部分功能需 Enhanced / Advanced 版本，以原厂说明为准。</p>
+  </div>
+</section>
+
+</deck-stage>
+
+<div id="nav">
+  <button class="ar" id="nPrev" type="button" aria-label="上一页">‹</button>
+  <button class="pg" data-go="1" type="button">首页</button>
+  <button class="pg" data-go="2" type="button">目录</button>
+  <button class="pg" data-go="3" type="button">方案讲解</button>
+  <button class="pg" data-go="4" type="button">产品实景</button>
+  <button class="ar" id="nNext" type="button" aria-label="下一页">›</button>
+</div>
+
+<script src="stage.js"></script>
+<script src="../_shared/runtime.js"></script>
+<script>
+(function () {
+  var slides = Array.prototype.slice.call(document.querySelectorAll('deck-stage > .slide'));
+  var film = document.getElementById('film');
+  var last = -1;
+
+  function goPage(n) { location.hash = '#/' + n; }
+  function key(k) { document.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })); }
+
+  function sync() {
+    var active = -1;
+    slides.forEach(function (s, i) { if (s.classList.contains('active')) active = i; });
+    if (active < 0 || active === last) return;
+    last = active;
+    slides.forEach(function (s, i) {
+      var on = i === active;
+      s.querySelectorAll('svg[data-stage]').forEach(function (svg) { svg.dispatchEvent(new CustomEvent(on ? 'slide-activate' : 'slide-deactivate')); });
+      if (on) s.querySelectorAll('.stagger-item').forEach(function (c, j) { c.style.animation = 'none'; void c.offsetWidth; c.style.animation = ''; c.style.animationDelay = (0.1 + j * 0.1) + 's'; });
+    });
+    if (film.contentWindow) film.contentWindow.postMessage({ type: 'posit-film', active: active === 2 }, '*');
+    showcase.active(active === 3);
+    document.querySelectorAll('#nav .pg').forEach(function (b) { b.classList.toggle('on', +b.dataset.go === active + 1); });
+    document.getElementById('nav').classList.toggle('compact', active === 2);
+  }
+
+  document.querySelectorAll('[data-go]').forEach(function (el) { el.addEventListener('click', function () { goPage(el.dataset.go); }); });
+  document.getElementById('nPrev').onclick = function () { key('ArrowLeft'); };
+  document.getElementById('nNext').onclick = function () { key('ArrowRight'); };
+
+  /* contents: chapter times from the film timeline; click jumps into the film */
+  fetch('./lines.json').then(function (r) { return r.json(); }).then(function (d) {
+    d.chapters.forEach(function (c) {
+      var el = document.querySelector('.tm[data-t="' + c.scene + '"]');
+      if (!el) return;
+      var s = Math.round(c.at);
+      el.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+    });
+  });
+  document.querySelectorAll('.toc a[data-scene]').forEach(function (a) {
+    a.addEventListener('click', function () {
+      goPage(3);
+      film.contentWindow.postMessage({ type: 'posit-film-seek', scene: a.dataset.scene }, '*');
+    });
+  });
+
+  window.addEventListener('message', function (e) {
+    var m = e.data;
+    if (!m) return;
+    if (m.type === 'posit-deck-go') goPage(m.page);
+    if (m.type === 'quant-deck-navigate') key(m.key);
+  });
+
+  /* product showcase */
+  var showcase = (function () {
+    var P = [
+      { name: 'Workbench', role: '研究开发', tag: '研', c: '#447099',
+        pts: ['RStudio Pro · Positron Pro · VS Code · JupyterLab，R 与 Python 双语言', '会话与任务提交到 Kubernetes / Slurm，大规模回测不再排队', '统一认证与资源配额，代码与数据留在服务器端'],
+        clips: [['demo/wb-ides.mp4', '新建会话 · 多 IDE', '在浏览器里新建研究会话，选择熟悉的 IDE 与资源规格。', 'Posit Workbench · 新建研究会话'],
+                ['demo/wb-auth.mp4', '统一身份登录', '沿用企业现有身份体系（OIDC / SAML / AD）单点登录。', 'Posit Workbench · 统一身份登录']] },
+      { name: 'Connect', role: '成果发布', tag: '用', c: '#419599',
+        pts: ['一键发布报告、交互看板、模型 API（Quarto / Shiny / FastAPI 等）', '盘前 / 盘后定时调度，邮件自动推送给基金经理与投委会', '内容级访问控制，版本留痕、一键回滚，访问日志可审计'],
+        clips: [['demo/cn-list.mp4', '已发布内容', '报告、看板、应用和接口集中在同一个内容目录里，打开即用。', 'Posit Connect · 已发布内容'],
+                ['demo/cn-share.mp4', '访问权限', '按用户和组设置谁能看、谁能改，看板只对授权的人开放。', 'Posit Connect · 访问权限']] },
+      { name: 'Package Manager', role: '包与环境治理', tag: '稳', c: '#ee6331',
+        pts: ['CRAN / PyPI 内部镜像，支持离线 / 气隙环境定期同步', '日期快照锁定包版本，历史回测的软件环境可精确还原', '漏洞提示与风险包拦截，内部因子库统一版本发布'],
+        clips: [['demo/ppm-repro.mp4', '日期快照', '选择任意历史日期，按当天的包版本还原运行环境。', 'Posit Package Manager · 日期快照']] }
+    ];
+    var box = document.getElementById('prods'), clipsEl = document.getElementById('clips'), v = document.getElementById('showVid');
+    var pi = 0, ci = 0, on = false;
+    P.forEach(function (p, i) {
+      var d = document.createElement('div');
+      d.className = 'prod';
+      d.style.setProperty('--c', p.c);
+      d.innerHTML = '<div class="hx">' + p.tag + '</div><div><h4>' + p.name + '<span>' + p.role + '</span></h4><ul>' +
+        p.pts.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ul></div>';
+      d.onclick = function () { pick(i, 0); };
+      box.appendChild(d);
+    });
+    function pick(i, j) {
+      pi = i; ci = j;
+      var p = P[i], c = p.clips[j];
+      box.querySelectorAll('.prod').forEach(function (el, k) { el.classList.toggle('on', k === i); });
+      clipsEl.innerHTML = '';
+      p.clips.forEach(function (cc, k) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.textContent = cc[1]; b.className = k === j ? 'on' : '';
+        b.onclick = function () { pick(i, k); };
+        clipsEl.appendChild(b);
+      });
+      document.getElementById('clipCap').textContent = c[2];
+      document.getElementById('winUrl').textContent = c[3];
+      v.src = c[0];
+      if (on) v.play().catch(function () {});
+    }
+    v.addEventListener('ended', function () {
+      var p = P[pi];
+      if (ci + 1 < p.clips.length) pick(pi, ci + 1); else pick((pi + 1) % P.length, 0);
+    });
+    v.addEventListener('timeupdate', function () { document.getElementById('showBar').style.width = (100 * v.currentTime / (v.duration || 1)) + '%'; });
+    pick(0, 0);
+    return { active: function (a) { on = a; if (a) { pick(pi, ci); } else v.pause(); } };
+  })();
+
+  var mo = new MutationObserver(sync);
+  slides.forEach(function (s) { mo.observe(s, { attributes: true, attributeFilter: ['class'] }); });
+  window.addEventListener('hashchange', function () { requestAnimationFrame(sync); });
+  setInterval(sync, 400);
+  sync();
+})();
+</script>
+</body>
+</html>
