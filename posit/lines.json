@@ -1,0 +1,600 @@
+{
+ "duration": 236.67,
+ "scenes": {
+  "open": [
+   0,
+   11.058
+  ],
+  "platform": [
+   11.058,
+   22.092
+  ],
+  "trio": [
+   22.092,
+   47.046
+  ],
+  "factor": [
+   47.046,
+   57.949
+  ],
+  "review": [
+   57.949,
+   66.96
+  ],
+  "publish": [
+   66.96,
+   75.418
+  ],
+  "daily": [
+   75.418,
+   89.98
+  ],
+  "deliver": [
+   89.98,
+   104.091
+  ],
+  "audit": [
+   104.091,
+   116.701
+  ],
+  "gain": [
+   116.701,
+   131.099
+  ],
+  "diy": [
+   131.099,
+   150.922
+  ],
+  "secure": [
+   150.922,
+   159.56
+  ],
+  "identity": [
+   159.56,
+   169.219
+  ],
+  "comply": [
+   169.219,
+   179.121
+  ],
+  "bound": [
+   179.121,
+   188.851
+  ],
+  "path": [
+   188.851,
+   215.31
+  ],
+  "result": [
+   215.31,
+   220.514
+  ],
+  "ask": [
+   220.514,
+   232.565
+  ],
+  "close": [
+   232.565,
+   236.67
+  ]
+ },
+ "order": [
+  "open",
+  "platform",
+  "trio",
+  "factor",
+  "review",
+  "publish",
+  "daily",
+  "deliver",
+  "audit",
+  "gain",
+  "diy",
+  "secure",
+  "identity",
+  "comply",
+  "bound",
+  "path",
+  "result",
+  "ask",
+  "close"
+ ],
+ "chapters": [
+  {
+   "no": "",
+   "title": "开场",
+   "scene": "open",
+   "at": 0
+  },
+  {
+   "no": "01",
+   "title": "产品是什么",
+   "scene": "platform",
+   "at": 11.058
+  },
+  {
+   "no": "02",
+   "title": "为什么值得用",
+   "scene": "daily",
+   "at": 75.418
+  },
+  {
+   "no": "03",
+   "title": "优势在哪里",
+   "scene": "diy",
+   "at": 131.099
+  },
+  {
+   "no": "04",
+   "title": "落地与下一步",
+   "scene": "path",
+   "at": 188.851
+  }
+ ],
+ "lines": [
+  {
+   "id": "o1",
+   "scene": "open",
+   "chap": false,
+   "at": 0.0,
+   "end": 2.174,
+   "text": "各位好，我们是明数科技。"
+  },
+  {
+   "id": "o2",
+   "scene": "open",
+   "chap": false,
+   "at": 2.4,
+   "end": 7.039,
+   "text": "接下来几分钟，向贵司介绍 Posit 量化投资解决方案："
+  },
+  {
+   "id": "o3",
+   "scene": "open",
+   "chap": false,
+   "at": 7.545,
+   "end": 10.611,
+   "text": "它是什么，为什么值得用，优势在哪里。"
+  },
+  {
+   "id": "h1",
+   "scene": "platform",
+   "chap": true,
+   "at": 11.504,
+   "end": 13.113,
+   "text": "一 · 产品是什么"
+  },
+  {
+   "id": "p1",
+   "scene": "platform",
+   "chap": false,
+   "at": 14.15,
+   "end": 16.618,
+   "text": "Posit 是企业级数据科学平台，"
+  },
+  {
+   "id": "p2",
+   "scene": "platform",
+   "chap": false,
+   "at": 16.897,
+   "end": 21.756,
+   "text": "部署在贵司内网里，覆盖从因子研究到成果投产的全过程。"
+  },
+  {
+   "id": "t0",
+   "scene": "trio",
+   "chap": false,
+   "at": 22.428,
+   "end": 23.566,
+   "text": "平台有三个部分。"
+  },
+  {
+   "id": "t1",
+   "scene": "trio",
+   "chap": false,
+   "at": 24.241,
+   "end": 28.308,
+   "text": "Workbench 是研究工作台：打开浏览器就是统一环境，"
+  },
+  {
+   "id": "t1b",
+   "scene": "trio",
+   "chap": false,
+   "at": 28.673,
+   "end": 30.369,
+   "text": "大任务可以交给集群跑。"
+  },
+  {
+   "id": "t2",
+   "scene": "trio",
+   "chap": false,
+   "at": 31.06,
+   "end": 36.484,
+   "text": "Connect 是发布平台：研究员自己可以发布报告、看板、模型接口，"
+  },
+  {
+   "id": "t2b",
+   "scene": "trio",
+   "chap": false,
+   "at": 36.722,
+   "end": 38.36,
+   "text": "定时运行，自动推送。"
+  },
+  {
+   "id": "t3",
+   "scene": "trio",
+   "chap": false,
+   "at": 39.105,
+   "end": 44.301,
+   "text": "Package Manager 管包和环境：每个包从哪来、有没有漏洞都可查，"
+  },
+  {
+   "id": "t3b",
+   "scene": "trio",
+   "chap": false,
+   "at": 44.563,
+   "end": 46.55,
+   "text": "环境能回到任意历史日期。"
+  },
+  {
+   "id": "f1",
+   "scene": "factor",
+   "chap": false,
+   "at": 47.542,
+   "end": 49.44,
+   "text": "拿一个新因子从头走一遍。"
+  },
+  {
+   "id": "f2",
+   "scene": "factor",
+   "chap": false,
+   "at": 49.58,
+   "end": 52.317,
+   "text": "研究员在工作台里把因子写好，"
+  },
+  {
+   "id": "f3",
+   "scene": "factor",
+   "chap": false,
+   "at": 52.648,
+   "end": 56.486,
+   "text": "十年期回测拆成几百个任务，交给集群并行跑，"
+  },
+  {
+   "id": "f4",
+   "scene": "factor",
+   "chap": false,
+   "at": 56.77,
+   "end": 57.624,
+   "text": "不用等一晚上。"
+  },
+  {
+   "id": "r1",
+   "scene": "review",
+   "chap": false,
+   "at": 58.273,
+   "end": 62.556,
+   "text": "结果出来生成评审报告，代码进 Git，环境锁在快照上。"
+  },
+  {
+   "id": "r2",
+   "scene": "review",
+   "chap": false,
+   "at": 63.089,
+   "end": 66.595,
+   "text": "半年后复核，代码和运行环境都能原样还原。"
+  },
+  {
+   "id": "u1",
+   "scene": "publish",
+   "chap": false,
+   "at": 67.325,
+   "end": 71.094,
+   "text": "评审通过，一键发布：每天盘后可以自动更新，"
+  },
+  {
+   "id": "u2",
+   "scene": "publish",
+   "chap": false,
+   "at": 71.383,
+   "end": 74.948,
+   "text": "日报推送给基金经理，看板只对授权的人开放。"
+  },
+  {
+   "id": "h2",
+   "scene": "daily",
+   "chap": true,
+   "at": 75.889,
+   "end": 77.429,
+   "text": "二 · 为什么值得用"
+  },
+  {
+   "id": "d0",
+   "scene": "daily",
+   "chap": false,
+   "at": 78.473,
+   "end": 81.499,
+   "text": "为什么值得用？我们从贵司的日常算起。"
+  },
+  {
+   "id": "d1",
+   "scene": "daily",
+   "chap": false,
+   "at": 82.29,
+   "end": 86.43,
+   "text": "新研究员入职，前面几天在搭环境，搭完才能干活；"
+  },
+  {
+   "id": "d2",
+   "scene": "daily",
+   "chap": false,
+   "at": 86.909,
+   "end": 89.605,
+   "text": "在我们的平台上，账号开通就能开工。"
+  },
+  {
+   "id": "v1",
+   "scene": "deliver",
+   "chap": false,
+   "at": 90.354,
+   "end": 95.412,
+   "text": "最贵的等待是交付。策略写好了，要等 IT 重写才能上线，"
+  },
+  {
+   "id": "v2",
+   "scene": "deliver",
+   "chap": false,
+   "at": 95.796,
+   "end": 99.186,
+   "text": "一来一回几周就过去了，市场窗口已经改变了。"
+  },
+  {
+   "id": "v3",
+   "scene": "deliver",
+   "chap": false,
+   "at": 99.844,
+   "end": 103.698,
+   "text": "在 Posit，研究员自己发布，这段等待直接没有了。"
+  },
+  {
+   "id": "a1",
+   "scene": "audit",
+   "chap": false,
+   "at": 104.484,
+   "end": 109.14,
+   "text": "还有一笔隐性成本：审计问一句，这个结果用的哪版代码？"
+  },
+  {
+   "id": "a2",
+   "scene": "audit",
+   "chap": false,
+   "at": 109.56,
+   "end": 110.941,
+   "text": "不少团队要到处翻。"
+  },
+  {
+   "id": "a3",
+   "scene": "audit",
+   "chap": false,
+   "at": 111.57,
+   "end": 116.313,
+   "text": "平台上代码集中存放在服务器，每一步都有记录，调出来就能看。"
+  },
+  {
+   "id": "g1",
+   "scene": "gain",
+   "chap": false,
+   "at": 117.088,
+   "end": 120.763,
+   "text": "对研究员，省下的是折腾环境和等交付的时间。"
+  },
+  {
+   "id": "g2",
+   "scene": "gain",
+   "chap": false,
+   "at": 121.306,
+   "end": 125.186,
+   "text": "对管理层，研究留在平台上，人走了，能力还在。"
+  },
+  {
+   "id": "g3",
+   "scene": "gain",
+   "chap": false,
+   "at": 125.843,
+   "end": 130.633,
+   "text": "对 IT 和合规，账号、权限、日志都是现成的，不用自己拼。"
+  },
+  {
+   "id": "h3",
+   "scene": "diy",
+   "chap": true,
+   "at": 131.564,
+   "end": 133.198,
+   "text": "三 · 优势在哪里"
+  },
+  {
+   "id": "x1",
+   "scene": "diy",
+   "chap": false,
+   "at": 134.257,
+   "end": 136.161,
+   "text": "优势先说和自建的差别。"
+  },
+  {
+   "id": "x2",
+   "scene": "diy",
+   "chap": false,
+   "at": 136.781,
+   "end": 142.027,
+   "text": "用开源工具自己搭，但认证、审计、发布、包管理都要自己集成。"
+  },
+  {
+   "id": "x3",
+   "scene": "diy",
+   "chap": false,
+   "at": 142.62,
+   "end": 146.269,
+   "text": "长期运维是持续投入，出了问题没有原厂支持。"
+  },
+  {
+   "id": "x4",
+   "scene": "diy",
+   "chap": false,
+   "at": 146.947,
+   "end": 150.405,
+   "text": "这套方案把这些做成了标准产品，由原厂负责。"
+  },
+  {
+   "id": "s1",
+   "scene": "secure",
+   "chap": false,
+   "at": 151.439,
+   "end": 155.335,
+   "text": "安全上：平台部署在贵司自己的机房或私有云，"
+  },
+  {
+   "id": "s2",
+   "scene": "secure",
+   "chap": false,
+   "at": 155.595,
+   "end": 159.204,
+   "text": "支持完全离线，数据、代码、模型不出内网。"
+  },
+  {
+   "id": "i1",
+   "scene": "identity",
+   "chap": false,
+   "at": 159.915,
+   "end": 164.693,
+   "text": "账号对接现有 AD 或单点登录，权限细到每个人、每份报告；"
+  },
+  {
+   "id": "i2",
+   "scene": "identity",
+   "chap": false,
+   "at": 165.163,
+   "end": 168.869,
+   "text": "操作全部留痕，能接进贵司的日志审计平台。"
+  },
+  {
+   "id": "c1",
+   "scene": "comply",
+   "chap": false,
+   "at": 169.57,
+   "end": 173.463,
+   "text": "对照等保 2.0 等监管要求，平台提供技术支撑。"
+  },
+  {
+   "id": "c2",
+   "scene": "comply",
+   "chap": false,
+   "at": 174.082,
+   "end": 178.641,
+   "text": "最终合规认定结合贵司整体安全体系，我们会全程配合。"
+  },
+  {
+   "id": "b1",
+   "scene": "bound",
+   "chap": false,
+   "at": 179.601,
+   "end": 184.254,
+   "text": "边界上也说清楚一些：平台负责投研，产出信号和报告，"
+  },
+  {
+   "id": "b2",
+   "scene": "bound",
+   "chap": false,
+   "at": 184.608,
+   "end": 188.33,
+   "text": "不能替代交易执行和 OMS、EMS 这些交易系统。"
+  },
+  {
+   "id": "h4",
+   "scene": "path",
+   "chap": true,
+   "at": 189.371,
+   "end": 190.614,
+   "text": "落地与下一步"
+  },
+  {
+   "id": "l0",
+   "scene": "path",
+   "chap": false,
+   "at": 191.66,
+   "end": 194.876,
+   "text": "落地分三步，每步都可以停下来看看效果。"
+  },
+  {
+   "id": "l1",
+   "scene": "path",
+   "chap": false,
+   "at": 195.722,
+   "end": 201.511,
+   "text": "第一步，两到四周 POC，挑一两个真实因子或策略，走通全流程。"
+  },
+  {
+   "id": "l2",
+   "scene": "path",
+   "chap": false,
+   "at": 202.285,
+   "end": 206.765,
+   "text": "第二步，一到三个月团队试点，第一批日报、看板上线。"
+  },
+  {
+   "id": "l3",
+   "scene": "path",
+   "chap": false,
+   "at": 207.544,
+   "end": 210.853,
+   "text": "第三步，推广到金工、风控和资产配置。"
+  },
+  {
+   "id": "l4",
+   "scene": "path",
+   "chap": false,
+   "at": 211.48,
+   "end": 215.16,
+   "text": "部署、培训、技术支持，全程有人跟着。"
+  },
+  {
+   "id": "k1",
+   "scene": "result",
+   "chap": false,
+   "at": 215.46,
+   "end": 220.122,
+   "text": "策略投产，从按周算到按天算，具体以 POC 评估为准。"
+  },
+  {
+   "id": "q1",
+   "scene": "ask",
+   "chap": false,
+   "at": 220.907,
+   "end": 224.743,
+   "text": "如果方向合适，下次交流可以把 IT 的同事一起请来。"
+  },
+  {
+   "id": "q2",
+   "scene": "ask",
+   "chap": false,
+   "at": 225.395,
+   "end": 227.975,
+   "text": "部署架构、账号对接、安全审计，"
+  },
+  {
+   "id": "q3",
+   "scene": "ask",
+   "chap": false,
+   "at": 228.268,
+   "end": 232.081,
+   "text": "有他们在场才聊得透一些，POC 也能更快定下来。"
+  },
+  {
+   "id": "z1",
+   "scene": "close",
+   "chap": false,
+   "at": 233.05,
+   "end": 236.449,
+   "text": "我们是明数科技，期待从一次 POC 开始。"
+  }
+ ]
+}
