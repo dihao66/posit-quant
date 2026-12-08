@@ -1,0 +1,1409 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Posit 量化投资解决方案 · 方案讲解</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=Source+Code+Pro:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:#213d4f; --ink:#17212b; --blue:#447099; --vib:#3276b5; --b10:#ebedf4; --b0:#d1dbe5;
+  --org:#ee6331; --grn:#72994e; --teal:#419599; --gray:#5e6b78;
+  --ff:'Open Sans','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif;
+  --mono:'Source Code Pro',Consolas,'Microsoft YaHei',monospace;
+}
+html, body { height:100%; margin:0; background:#e4e8ef; overflow:hidden; }
+body { font-family:var(--ff); color:var(--navy); }
+#stage { position:absolute; left:0; top:0; width:1280px; height:720px; transform-origin:0 0; background:#f6f7fb; overflow:hidden; }
+#vis { position:absolute; inset:0; width:1280px; height:720px; display:block; }
+
+#top { position:absolute; left:0; right:0; top:0; height:56px; display:flex; align-items:center; gap:14px;
+  padding:0 22px; background:#fff; border-bottom:1px solid #e3e7ee; z-index:5; }
+.brand { display:flex; align-items:center; gap:10px; white-space:nowrap; }
+.brand img.logo { height:32px; width:auto; display:block; }
+.brand span { color:#8a96a3; font-size:13px; padding-left:10px; border-left:1px solid #dde3ea; }
+#chaps { display:flex; gap:6px; margin-left:auto; }
+#chaps button { font:600 13px var(--ff); color:#6b7885; background:transparent; border:1px solid transparent; border-radius:999px;
+  padding:5px 10px; cursor:pointer; white-space:nowrap; }
+#chaps button i { font-style:normal; font-family:var(--mono); color:#a5b1bd; margin-right:6px; }
+#chaps button.on { color:#fff; background:var(--navy); }
+#chaps button.on i { color:#9fc0dd; }
+#chaps button:hover:not(.on) { border-color:#d7dee7; }
+#ctl { display:flex; gap:6px; margin-left:10px; }
+#ctl button { font:600 13px var(--ff); color:var(--navy); background:var(--b10); border:0; border-radius:8px; padding:6px 11px; cursor:pointer; }
+#ctl button:hover { background:#dfe4ee; }
+
+#cap { position:absolute; left:110px; right:110px; top:630px; height:62px; z-index:4; display:flex; align-items:center; justify-content:center;
+  background:#fff; border-radius:14px; box-shadow:0 6px 22px rgba(33,61,79,.10); border-left:5px solid var(--blue);
+  transition:opacity .25s; }
+#cap p { margin:0; padding:0 26px; font-size:22px; line-height:1.35; font-weight:600; text-align:center; color:var(--navy); }
+#cap.off { opacity:0; }
+
+#bar { position:absolute; left:0; right:0; bottom:0; height:10px; z-index:6; cursor:pointer; background:#e1e6ee; }
+#bar #fill { position:absolute; left:0; top:0; bottom:0; width:0; background:var(--blue); }
+#bar .tick { position:absolute; top:0; bottom:0; width:2px; background:#fff; }
+
+#demo { position:absolute; left:452px; top:112px; width:776px; z-index:3; background:#fff; border-radius:14px; overflow:hidden;
+  box-shadow:0 18px 50px rgba(23,33,43,.18); border:1px solid #dfe4ec; opacity:0; transform:translateY(16px) scale(.985);
+  transition:opacity .45s ease, transform .45s ease; pointer-events:none; }
+#demo.on { opacity:1; transform:none; }
+#demo .db { height:30px; background:#eef1f6; display:flex; align-items:center; gap:6px; padding:0 12px; font-size:12px; color:#5e6b78; }
+#demo .db i { width:9px; height:9px; border-radius:50%; background:#cfd6df; }
+#demo .db i:nth-child(1) { background:#ee6331; } #demo .db i:nth-child(2) { background:#f4c540; } #demo .db i:nth-child(3) { background:#72994e; }
+#demo .db span { margin-left:8px; font-family:var(--mono); }
+#demo .db b { margin-left:auto; background:var(--org); color:#fff; font-size:11px; padding:2px 8px; border-radius:999px; font-weight:700; letter-spacing:.06em; }
+#demo video { display:block; width:776px; height:436.5px; background:#fff; object-fit:cover; }
+#note { position:absolute; left:14px; bottom:14px; max-width:620px; background:rgba(33,61,79,.94); color:#fff; font-size:16px; font-weight:600;
+  padding:9px 16px; border-radius:10px; box-shadow:0 8px 20px rgba(0,0,0,.18); transition:opacity .3s; }
+#note.off { opacity:0; }
+
+#start { position:absolute; inset:0; z-index:9; display:grid; place-items:center; background:rgba(246,247,251,.72); backdrop-filter:blur(3px); }
+#start .box { width:560px; background:#fff; border-radius:20px; padding:34px 38px 30px; text-align:center; box-shadow:0 24px 60px rgba(23,33,43,.18); border-top:6px solid var(--blue); }
+#start .logo { height:46px; width:auto; display:block; margin:0 auto 2px; }
+#start h2 { margin:10px 0 8px; font-size:30px; font-weight:800; }
+#start p { margin:0 0 22px; color:#5e6b78; font-size:16px; line-height:1.6; }
+#start .row { display:flex; gap:12px; justify-content:center; }
+#start button { font:700 16px var(--ff); border-radius:10px; padding:11px 22px; cursor:pointer; border:1.5px solid var(--navy); background:#fff; color:var(--navy); }
+#start button.pri { background:var(--blue); border-color:var(--blue); color:#fff; }
+#start button:hover { filter:brightness(1.05); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="vis" viewBox="0 0 1280 720" role="img" aria-label="Posit 量化投资解决方案 · 方案讲解动画"></svg>
+  <div id="top">
+    <div class="brand"><img class="logo" src="logo.svg" alt="明数科技 MSTECH.AI"><span>量化投资解决方案</span></div>
+    <div id="chaps"></div>
+    <div id="ctl"><button id="bPlay" type="button">暂停</button><button id="bSnd" type="button">静音</button><button id="bFs" type="button">全屏</button></div>
+  </div>
+  <div id="demo"><div class="db"><i></i><i></i><i></i><span id="demoUrl"></span><b>官方产品实景</b></div><video id="dv" muted playsinline preload="auto"></video><div id="note" class="off"></div></div>
+  <div id="cap" class="off"><p id="capText"></p></div>
+  <div id="bar"><div id="fill"></div></div>
+  <div id="start"><div class="box">
+    <img class="logo" src="logo.svg" alt="明数科技 MSTECH.AI">
+    <h2 id="stT">Posit 量化投资解决方案</h2>
+    <p id="stP">约 4 分钟。旁白讲解，配合量化场景演示与 Posit 官方产品实景。</p>
+    <div class="row"><button class="pri" id="goSnd" type="button">▶ 开始播放</button><button id="goMute" type="button">静音观看</button></div>
+  </div></div>
+</div>
+<audio id="narr" preload="auto" src="./narration.mp3"></audio>
+<script>
+const $ = (s) => document.querySelector(s);
+const NS = 'http://www.w3.org/2000/svg';
+const FF = "'Open Sans','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif";
+const MONO = "'Source Code Pro',Consolas,'Microsoft YaHei',monospace";
+const C = {
+  bg: '#f6f7fb', navy: '#213d4f', ink: '#17212b', blue: '#447099', vib: '#3276b5', b4: '#305775', b1: '#a2b8cb', b0: '#d1dbe5', b10: '#ebedf4',
+  org: '#ee6331', grn: '#72994e', teal: '#419599', bur: '#9a4665', yel: '#f4c540', peach: '#f9c9bf', mint: '#c9e1bd', sand: '#f4daa6',
+  org25: '#fff3ee', grn25: '#eef5e9', gray: '#5e6b78', dim: '#8a96a3', line: '#dfe4ec'
+};
+const svg = $('#vis');
+
+/* ---------- drawing kit ---------- */
+const E = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+const T = (p, s, x, y, o = {}) => {
+  const e = E('text', { x, y, fill: o.fill || C.navy, 'font-size': o.size || 20, 'font-weight': o.w || 700,
+    'text-anchor': o.a || 'start', 'font-family': o.mono ? MONO : FF }, p);
+  if (o.ls) e.setAttribute('letter-spacing', o.ls);
+  e.textContent = s;
+  return e;
+};
+const R = (p, x, y, w, h, o = {}) => E('rect', { x, y, width: w, height: h, rx: o.rx == null ? 12 : o.rx, fill: o.fill || '#fff',
+  stroke: o.stroke || 'none', 'stroke-width': o.sw || 1.5, 'stroke-dasharray': o.dash || 'none' }, p);
+const G = (p, x = 0, y = 0) => { const g = E('g', { transform: `translate(${x} ${y})` }, p); g._x = x; g._y = y; return g; };
+const cl = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
+const sg = (t, a, b) => cl((t - a) / (b - a));
+const eo = (x) => 1 - (1 - x) ** 3;
+const eio = (x) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
+const eb = (x) => 1 + 2.70158 * (x - 1) ** 3 + 1.70158 * (x - 1) ** 2;
+const rn = (i) => ((Math.sin(i * 12.9898 + 78.233) * 43758.5453) % 1 + 1) % 1;
+const P = (t, a, d = 0.55) => eo(sg(t, a, a + d));
+const PB = (t, a, d = 0.55) => (t <= a ? 0 : eb(sg(t, a, a + d)));
+const op = (e, v) => e.setAttribute('opacity', v < 0.002 ? 0 : v > 1 ? 1 : v);
+function rise(g, p, dy = 18) { op(g, p); g.setAttribute('transform', `translate(${g._x} ${g._y + (1 - Math.min(1, p)) * dy})`); }
+function pop(g, p) { op(g, p * 1.6); g.setAttribute('transform', `translate(${g._x} ${g._y}) scale(${0.55 + 0.45 * p})`); }
+function slide(g, p, dx = -24) { op(g, p); g.setAttribute('transform', `translate(${g._x + (1 - p) * dx} ${g._y})`); }
+function draw(e, p) {
+  const L = e._L || (e._L = e.getTotalLength());
+  e.style.strokeDasharray = L + ' ' + L;
+  e.style.strokeDashoffset = String(L * (1 - cl(p)));
+}
+const hexD = (cx, cy, r) => {
+  let d = '';
+  for (let k = 0; k < 6; k++) { const a = Math.PI / 180 * (60 * k - 30); d += (k ? 'L' : 'M') + (cx + r * Math.cos(a)).toFixed(1) + ' ' + (cy + r * Math.sin(a)).toFixed(1); }
+  return d + 'Z';
+};
+function brandLogo(p, x, y, w, light) {
+  const h = w * 138 / 509;
+  return E('image', { href: light ? 'logo-light.svg' : 'logo.svg', x, y: y - h / 2, width: w, height: h }, p);
+}
+function hexMark(p, x, y, s = 1) {
+  const g = G(p, x, y);
+  [[0, -8.5, C.blue], [-7.6, 4.6, C.org], [7.6, 4.6, C.grn]].forEach(([dx, dy, c]) => E('path', { d: hexD(dx * s, dy * s, 8 * s), fill: c }, g));
+  return g;
+}
+function person(p, x, y, s = 1, c = C.navy) {
+  const g = G(p, x, y);
+  E('circle', { cx: 0, cy: -15 * s, r: 8.5 * s, fill: c }, g);
+  E('path', { d: `M${-14 * s} ${13 * s}Q${-14 * s} ${-3 * s} 0 ${-3 * s}Q${14 * s} ${-3 * s} ${14 * s} ${13 * s}Z`, fill: c }, g);
+  return g;
+}
+function check(p, x, y, r = 11, c = C.grn) {
+  const g = G(p, x, y);
+  E('circle', { cx: 0, cy: 0, r, fill: c }, g);
+  E('path', { d: `M${-r * 0.45} 0L${-r * 0.1} ${r * 0.36}L${r * 0.5} ${-r * 0.34}`, fill: 'none', stroke: '#fff', 'stroke-width': r * 0.24, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
+  return g;
+}
+function cross(p, x, y, r = 11, c = C.org) {
+  const g = G(p, x, y);
+  E('circle', { cx: 0, cy: 0, r, fill: c }, g);
+  E('path', { d: `M${-r * 0.38} ${-r * 0.38}L${r * 0.38} ${r * 0.38}M${r * 0.38} ${-r * 0.38}L${-r * 0.38} ${r * 0.38}`, stroke: '#fff', 'stroke-width': r * 0.24, 'stroke-linecap': 'round' }, g);
+  return g;
+}
+function lock(p, x, y, s = 1, c = C.navy) {
+  const g = G(p, x, y);
+  E('path', { d: `M${-5.5 * s} ${-1 * s}V${-6 * s}A${5.5 * s} ${5.5 * s} 0 0 1 ${5.5 * s} ${-6 * s}V${-1 * s}`, fill: 'none', stroke: c, 'stroke-width': 2.2 * s }, g);
+  R(g, -8.5 * s, -1.5 * s, 17 * s, 13 * s, { rx: 3 * s, fill: c });
+  return g;
+}
+function server(p, x, y, w = 96, c = C.navy) {
+  const g = G(p, x, y);
+  for (let i = 0; i < 3; i++) {
+    R(g, 0, i * 34, w, 28, { rx: 6, fill: c });
+    E('circle', { cx: 14, cy: i * 34 + 14, r: 4, fill: C.grn }, g);
+    R(g, 28, i * 34 + 11, w - 44, 6, { rx: 3, fill: 'rgba(255,255,255,.25)' });
+  }
+  return g;
+}
+function envelope(p, x, y, s = 1, c = C.blue) {
+  const g = G(p, x, y);
+  R(g, -20 * s, -14 * s, 40 * s, 28 * s, { rx: 4 * s, fill: c });
+  E('path', { d: `M${-20 * s} ${-12 * s}L0 ${3 * s}L${20 * s} ${-12 * s}`, fill: 'none', stroke: '#fff', 'stroke-width': 2.2 * s, 'stroke-linejoin': 'round' }, g);
+  return g;
+}
+function chip(p, x, y, w, text, o = {}) {
+  const g = G(p, x, y);
+  R(g, -w / 2, -18, w, 36, { rx: 18, fill: o.fill || '#fff', stroke: o.stroke || C.b0, sw: o.sw || 1.5 });
+  T(g, text, 0, 6, { size: o.size || 16, a: 'middle', fill: o.color || C.navy, w: o.w || 700, mono: o.mono });
+  return g;
+}
+function card(p, x, y, w, h, o = {}) {
+  const g = G(p, x, y);
+  if (o.shadow !== false) R(g, 2, 6, w, h, { rx: o.rx || 16, fill: 'rgba(33,61,79,.06)' });
+  R(g, 0, 0, w, h, { rx: o.rx || 16, fill: o.fill || '#fff', stroke: o.stroke || C.line, sw: o.sw || 1.2, dash: o.dash });
+  if (o.band) R(g, 0, 0, w, 8, { rx: 4, fill: o.band });
+  return g;
+}
+function kicker(p, s, x, y, c = C.blue) { return T(p, s, x, y, { size: 14, mono: true, fill: c, w: 600, ls: '0.14em' }); }
+
+/* ---------- timeline data ---------- */
+let DATA = null, LN = {};
+const A = (id) => LN[id].at;
+const Z = (id) => LN[id].end;
+const frac = (id, f) => A(id) + (Z(id) - A(id)) * f;
+
+/* ---------- scenes ---------- */
+const S = {};
+let layer, chapLayer;
+
+function scOpen(g) {
+  const hx = [[1080, 210, 74, C.blue], [1176, 268, 44, C.org], [1150, 150, 32, C.grn], [168, 520, 58, C.teal], [104, 448, 32, C.yel], [240, 590, 26, C.b1]]
+    .map(([x, y, r, c], i) => { const h = G(g, x, y); E('path', { d: hexD(0, 0, r), fill: c }, h); h._i = i; return h; });
+  const brand = G(g, 640, 200);
+  brandLogo(brand, -250, 0, 500);
+  const bar = R(g, 560, 292, 160, 5, { rx: 2.5, fill: C.blue });
+  const sub = G(g, 640, 352);
+  hexMark(sub, -240, -11, 1.25);
+  T(sub, '× Posit 量化投资解决方案', 12, 0, { size: 34, w: 700, a: 'middle', fill: C.navy });
+  const qs = ['它是什么', '为什么值得用', '优势在哪里'].map((s, i) => chip(g, 400 + i * 240, 450, 210, s, { size: 22, stroke: [C.blue, C.teal, C.org][i], sw: 2, fill: '#fff' }));
+  let d = '';
+  for (let i = 0; i <= 60; i++) d += (i ? 'L' : 'M') + (330 + i * 10) + ' ' + (560 - i * 0.9 - Math.sin(i * 0.5) * 8 - rn(i) * 10).toFixed(1);
+  const spark = E('path', { d, fill: 'none', stroke: C.b1, 'stroke-width': 2.5, 'stroke-linecap': 'round' }, g);
+  return (t) => {
+    hx.forEach((h) => { op(h, 0.85 * P(t, 0.2 + h._i * 0.12, 0.8)); h.setAttribute('transform', `translate(${h._x} ${h._y + Math.sin(t * 0.7 + h._i) * 6})`); });
+    rise(brand, P(t, 0.1, 0.8), 24);
+    bar.setAttribute('width', 160 * P(t, 0.6, 0.8));
+    bar.setAttribute('x', 640 - 80 * P(t, 0.6, 0.8));
+    rise(sub, P(t, A('o2'), 0.7));
+    qs.forEach((q, i) => pop(q, PB(t, frac('o3', i / 3), 0.5)));
+    draw(spark, P(t, A('o2'), 6));
+  };
+}
+
+function scPlatform(g) {
+  kicker(g, '01 · 产品是什么', 80, 98);
+  const title = G(g, 80, 136);
+  T(title, 'Posit：部署在贵司内网的企业级数据科学平台', 0, 0, { size: 32, w: 800 });
+  const zone = G(g, 0, 0);
+  R(zone, 70, 172, 1140, 420, { rx: 22, fill: '#fff', stroke: C.navy, sw: 2, dash: '10 8' });
+  const lab = G(zone, 96, 172);
+  R(lab, 0, -17, 236, 34, { rx: 17, fill: C.navy });
+  lock(lab, 22, 1, 0.9, '#fff');
+  T(lab, '贵司内网 · 私有化部署', 40, 6, { size: 16, fill: '#fff' });
+  const names = [['数据获取', '行情 · 财务 · 另类', C.b4], ['研究探索', '多 IDE · R / Python', C.blue], ['因子开发', '挖掘 · 建模 · 优化', C.teal],
+    ['回测评审', '回测 · 报告 · Git', C.grn], ['部署上线', '日报 · API · 看板', C.org], ['监控决策', '投委会 · 风控', C.bur]];
+  const xs = names.map((_, i) => 170 + i * 188);
+  const link = E('path', { d: `M${xs[0]} 352H${xs[5]}`, stroke: C.b0, 'stroke-width': 6, 'stroke-linecap': 'round', fill: 'none' }, g);
+  const nodes = names.map((n, i) => {
+    const nd = G(g, xs[i], 352);
+    E('circle', { cx: 0, cy: 0, r: 48, fill: '#fff', stroke: n[2], 'stroke-width': 5 }, nd);
+    T(nd, String(i + 1).padStart(2, '0'), 0, 11, { size: 30, mono: true, a: 'middle', fill: n[2] });
+    T(nd, n[0], 0, 88, { size: 21, a: 'middle' });
+    T(nd, n[1], 0, 114, { size: 14, a: 'middle', fill: C.gray, w: 600 });
+    return nd;
+  });
+  const br = G(g, 0, 530);
+  E('path', { d: `M${xs[0]} 0H${xs[5]}`, stroke: C.blue, 'stroke-width': 3, fill: 'none', 'marker-end': 'url(#arr)' }, br);
+  [['因子研究', xs[0]], ['成果投产', xs[5]]].forEach(([s, x], i) => { R(br, x - 62, -18, 124, 36, { rx: 18, fill: i ? C.blue : '#fff', stroke: C.blue, sw: 2 }); T(br, s, x, 7, { size: 17, a: 'middle', fill: i ? '#fff' : C.blue }); });
+  T(br, '全过程在同一平台完成', 640, -10, { size: 15, a: 'middle', fill: C.gray, w: 600 });
+  return (t) => {
+    rise(title, P(t, A('p1') - 0.2, 0.7));
+    op(zone, P(t, A('p2'), 0.7));
+    nodes.forEach((n, i) => pop(n, PB(t, A('p2') + 1.0 + i * 0.42, 0.5)));
+    draw(link, P(t, A('p2') + 1.0, 2.6));
+    op(br, P(t, Z('p2') - 1.4, 0.6));
+  };
+}
+
+const PRODUCTS = [
+  { name: 'Workbench', role: '研究工作台', tag: '研', c: C.blue, line: 'RStudio · VS Code · Jupyter · Positron' },
+  { name: 'Connect', role: '成果发布平台', tag: '用', c: C.teal, line: '报告 · 看板 · 模型 API · 定时推送' },
+  { name: 'Package Manager', role: '包与环境治理', tag: '稳', c: C.org, line: '内部镜像 · 日期快照 · 漏洞拦截' }
+];
+function scTrio(g) {
+  const k = G(g, 60, 98);
+  kicker(k, 'POSIT TEAM · 一个平台，三大产品', 0, 0);
+  const rows = PRODUCTS.map((p, i) => {
+    const r = G(g, 60, 124 + i * 152);
+    const hi = R(r, -4, -4, 368, 140, { rx: 18, fill: 'none', stroke: p.c, sw: 3 });
+    R(r, 0, 0, 360, 132, { rx: 16, fill: '#fff', stroke: C.line });
+    R(r, 0, 0, 7, 132, { rx: 3, fill: p.c });
+    E('path', { d: hexD(52, 50, 28), fill: p.c }, r);
+    T(r, p.tag, 52, 59, { size: 24, a: 'middle', fill: '#fff', w: 800 });
+    T(r, p.name, 96, 44, { size: 21, mono: true, w: 700 });
+    T(r, p.role, 96, 72, { size: 17, fill: p.c, w: 800 });
+    T(r, p.line, 24, 110, { size: 13.5, fill: C.gray, w: 600 });
+    return { r, hi };
+  });
+  const big = G(g, 840, 345);
+  const bh = [[-110, -70, C.blue, 'Workbench'], [110, -70, C.teal, 'Connect'], [0, 120, C.org, 'Package\nManager']].map(([x, y, c, s], i) => {
+    const h = G(big, x, y);
+    E('path', { d: hexD(0, 0, 104), fill: c }, h);
+    s.split('\n').forEach((ln, j, arr) => T(h, ln, 0, 8 + (j - (arr.length - 1) / 2) * 28, { size: 24, mono: true, a: 'middle', fill: '#fff' }));
+    return h;
+  });
+  const act = (t) => (t >= A('t3') - 0.2 ? 2 : t >= A('t2') - 0.2 ? 1 : t >= A('t1') - 0.2 ? 0 : -1);
+  return (t) => {
+    rise(k, P(t, A('t0') - 0.3));
+    const a = act(t);
+    rows.forEach((o, i) => {
+      const p = P(t, A('t0') + i * 0.3, 0.6);
+      rise(o.r, p);
+      if (a >= 0) op(o.r, p * (i === a ? 1 : 0.45));
+      op(o.hi, i === a ? 1 : 0);
+    });
+    const show = P(t, A('t0'), 0.6) * (1 - P(t, A('t1') - 0.5, 0.4));
+    op(big, show);
+    bh.forEach((h, i) => h.setAttribute('transform', `translate(${h._x} ${h._y}) scale(${0.6 + 0.4 * PB(t, A('t0') + i * 0.3, 0.6)})`));
+  };
+}
+
+function stepsBar(g) {
+  const names = ['研究', '检验', '评审', '投产'], cols = [C.blue, C.teal, C.org, C.grn];
+  kicker(g, '场景 · 一个新因子的生命周期', 60, 98);
+  const chips = names.map((n, i) => {
+    const c = G(g, 712 + i * 128, 80);
+    const bg = R(c, 0, 0, 116, 34, { rx: 17, fill: '#fff', stroke: C.b0 });
+    const tx = T(c, `${i + 1}  ${n}`, 58, 23, { size: 15, a: 'middle', fill: C.dim });
+    return { bg, tx, col: cols[i] };
+  });
+  let last = -2;
+  return (t) => {
+    const k = t < A('f2') - 0.2 ? -1 : t < A('f3') ? 0 : t < A('r1') - 0.3 ? 1 : t < A('u1') - 0.3 ? 2 : 3;
+    if (k === last) return;
+    last = k;
+    chips.forEach((c, i) => {
+      const on = i === k, done = i < k;
+      c.bg.setAttribute('fill', on ? c.col : done ? '#eef1f6' : '#fff');
+      c.bg.setAttribute('stroke', on ? c.col : C.b0);
+      c.tx.setAttribute('fill', on ? '#fff' : done ? C.navy : C.dim);
+    });
+  };
+}
+
+function scFactor(g) {
+  const steps = stepsBar(g);
+  const ide = card(g, 60, 124, 600, 476, { rx: 14 });
+  R(ide, 0, 0, 600, 34, { rx: 14, fill: C.b10 });
+  R(ide, 0, 20, 600, 14, { rx: 0, fill: C.b10 });
+  hexMark(ide, 20, 18, 0.7);
+  T(ide, 'Workbench · 研究会话 · VS Code · 8 核 / 32 GB', 38, 22, { size: 13, fill: C.gray, w: 600 });
+  R(ide, 0, 34, 600, 32, { rx: 0, fill: '#f3f5f9' });
+  R(ide, 10, 38, 210, 28, { rx: 6, fill: '#fff' });
+  T(ide, 'reversal_turnover.py', 22, 57, { size: 13, mono: true, fill: C.navy, w: 600 });
+  const KW = C.vib, TX = C.ink, ST = C.grn, CM = '#8a96a3', NUM = C.org, FN = C.bur;
+  const code = [
+    [['# 反转 × 换手 因子 · A 股全市场日频', CM]],
+    [['import ', KW], ['pandas ', TX], ['as ', KW], ['pd', TX]],
+    [['from ', KW], ['quantlib ', TX], ['import ', KW], ['load_bars, split_backtest, submit', TX]],
+    [],
+    [['px, vol = load_bars(', TX], ['"全市场"', ST], [', ', TX], ['"2015-01-01"', ST], [', ', TX], ['"2025-12-31"', ST], [')', TX]],
+    [],
+    [['def ', KW], ['reversal_turnover', FN], ['(px, vol, n=', TX], ['20', NUM], ['):', TX]],
+    [['    ret  = px.pct_change(n)', TX]],
+    [['    turn = vol.rolling(n).mean()', TX]],
+    [['    ', TX], ['return ', KW], ['-ret.rank(1, pct=True) * turn.rank(1, pct=True)', TX]],
+    [],
+    [['jobs = split_backtest(reversal_turnover, years=', TX], ['10', NUM], [', groups=', TX], ['10', NUM], [')', TX]],
+    [['submit(jobs, cluster=', TX], ['"k8s-quant"', ST], [')   ', TX], ['# 312 个并行任务', CM]]
+  ];
+  const spans = [];
+  code.forEach((ln, i) => {
+    const y = 96 + i * 27;
+    T(ide, String(i + 1), 34, y, { size: 12.5, mono: true, a: 'end', fill: '#b5bfca', w: 500 });
+    const tx = E('text', { x: 48, y, 'font-size': 14, 'font-family': MONO, 'font-weight': 500, 'xml:space': 'preserve' }, ide);
+    ln.forEach(([s, c]) => { const sp = E('tspan', { fill: c }, tx); sp._s = s; sp.textContent = ''; spans.push(sp); });
+    spans.push(null);
+  });
+  const total = spans.reduce((n, s) => n + (s ? s._s.length : 0), 0);
+  const caret = R(ide, 48, 0, 8, 17, { rx: 1, fill: C.blue });
+
+  const cl8 = card(g, 690, 124, 530, 476, { rx: 14 });
+  T(cl8, 'Kubernetes 集群 · 并行回测', 24, 40, { size: 19, w: 800 });
+  T(cl8, '2015–2025 十年期 · 10 分层 · IC 分析', 24, 66, { size: 14, fill: C.gray, w: 600 });
+  const cells = [];
+  for (let i = 0; i < 312; i++) {
+    const cx = 13 + (i % 24) * 21, cy = 88 + Math.floor(i / 24) * 21;
+    const c = R(cl8, cx, cy, 17, 17, { rx: 4, fill: C.b10 });
+    c._a = rn(i) * 2.0; c._d = c._a + 0.5 + rn(i + 99) * 0.9;
+    cells.push(c);
+  }
+  const cnt = T(cl8, '已完成 0 / 312', 24, 400, { size: 22, mono: true, w: 700 });
+  R(cl8, 24, 416, 482, 10, { rx: 5, fill: C.b10 });
+  const pb = R(cl8, 24, 416, 0, 10, { rx: 5, fill: C.grn });
+  const done = G(cl8, 265, 452);
+  R(done, -235, -20, 470, 40, { rx: 20, fill: C.grn25, stroke: C.grn });
+  check(done, -205, 0, 12);
+  T(done, '全部完成 · 不必再等一整夜', 10, 7, { size: 18, a: 'middle', fill: C.grn, w: 800 });
+  return (t) => {
+    steps(t);
+    rise(ide, P(t, A('f1'), 0.6));
+    rise(cl8, P(t, A('f1') + 0.3, 0.6));
+    let n = Math.floor(total * sg(t, A('f2') - 0.1, Z('f2') + 1.6));
+    let cx = 48, cy = 96, li = 0;
+    for (const sp of spans) {
+      if (!sp) { li++; continue; }
+      const k = Math.max(0, Math.min(sp._s.length, n));
+      if (sp.textContent.length !== k) sp.textContent = sp._s.slice(0, k);
+      if (n > 0) { cy = 96 + li * 27; cx = 48 + sp.getComputedTextLength() + (sp.previousSibling ? sumPrev(sp) : 0); }
+      n -= sp._s.length;
+    }
+    caret.setAttribute('x', cx + 1);
+    caret.setAttribute('y', cy - 13);
+    op(caret, (Math.floor(t * 2.4) % 2 ? 0.2 : 1) * P(t, A('f2') - 0.3, 0.2));
+    const t0 = A('f3') + 0.2;
+    let fin = 0;
+    cells.forEach((c) => {
+      const s = t < t0 + c._a ? 0 : t < t0 + c._d ? 1 : 2;
+      if (c._st !== s) { c._st = s; c.setAttribute('fill', s === 0 ? C.b10 : s === 1 ? C.b1 : C.grn); }
+      if (s === 2) fin++;
+    });
+    cnt.textContent = `已完成 ${fin} / 312`;
+    pb.setAttribute('width', 482 * fin / 312);
+    pop(done, PB(t, A('f4') - 0.1, 0.5));
+  };
+}
+function sumPrev(sp) { let w = 0, p = sp.previousSibling; while (p) { w += p.getComputedTextLength(); p = p.previousSibling; } return w; }
+
+function scReview(g) {
+  const steps = stepsBar(g);
+  const rep = card(g, 60, 124, 400, 476, { rx: 14, band: C.org });
+  T(rep, '因子评审报告', 24, 50, { size: 21, w: 800 });
+  chip(rep, 330, 43, 92, 'Quarto', { size: 13, mono: true, fill: C.org25, stroke: C.org, color: C.org });
+  T(rep, 'IC 时间序列', 24, 88, { size: 14, fill: C.gray, w: 700 });
+  const bars = [];
+  for (let i = 0; i < 40; i++) {
+    const v = (rn(i + 3) - 0.28) * 70;
+    const b = R(rep, 24 + i * 8.9, v > 0 ? 170 - v : 170, 6, Math.abs(v), { rx: 1, fill: v > 0 ? C.grn : C.org });
+    bars.push(b);
+  }
+  E('path', { d: 'M24 170H376', stroke: C.b0, 'stroke-width': 1.5 }, rep);
+  T(rep, '分层累计收益', 24, 232, { size: 14, fill: C.gray, w: 700 });
+  const curves = [0, 1, 2, 3, 4].map((k) => {
+    let d = '', y = 0;
+    for (let i = 0; i <= 40; i++) { y += (2 - k) * 0.9 + (rn(i * 7 + k) - 0.5) * 3; d += (i ? 'L' : 'M') + (24 + i * 8.8) + ' ' + (330 - y).toFixed(1); }
+    return E('path', { d, fill: 'none', stroke: [C.grn, C.teal, C.b1, '#e9a27f', C.org][k], 'stroke-width': 2.5 }, rep);
+  });
+  T(rep, '多空分组单调 · 结论可复核（示意数据）', 24, 446, { size: 13, fill: C.dim, w: 600 });
+
+  const git = card(g, 490, 124, 330, 222, { rx: 14, band: C.blue });
+  T(git, '代码进 Git', 24, 50, { size: 21, w: 800 });
+  E('path', { d: 'M40 120H290', stroke: C.b0, 'stroke-width': 4 }, git);
+  const commits = ['a91c0e4', 'c2d81b7', '5e0f9a2', '7f3a2c1'].map((h, i) => {
+    const c = G(git, 40 + i * 83, 120);
+    E('circle', { cx: 0, cy: 0, r: i === 3 ? 13 : 9, fill: i === 3 ? C.blue : '#fff', stroke: C.blue, 'stroke-width': 3 }, c);
+    T(c, h, 0, 34, { size: 11.5, mono: true, a: 'middle', fill: i === 3 ? C.blue : C.dim, w: 600 });
+    return c;
+  });
+  T(git, 'main · 反转×换手 v1.0 评审版', 24, 196, { size: 14, fill: C.gray, w: 700 });
+
+  const snap = card(g, 490, 376, 330, 224, { rx: 14, band: C.grn });
+  T(snap, '环境锁在快照上', 24, 50, { size: 21, w: 800 });
+  lock(snap, 34, 92, 1.2, C.grn);
+  T(snap, '2026-06-30', 56, 102, { size: 26, mono: true, w: 700, fill: C.grn });
+  const pk = [['pandas', '2.2.3'], ['numpy', '2.1.0'], ['statsmodels', '0.14.4']].map(([n, v], i) => {
+    const r = G(snap, 24, 140 + i * 25);
+    T(r, n, 0, 0, { size: 14, mono: true, w: 600 });
+    T(r, v, 280, 0, { size: 14, mono: true, a: 'end', fill: C.gray, w: 600 });
+    return r;
+  });
+
+  const rv = card(g, 850, 124, 370, 476, { rx: 14 });
+  T(rv, '半年后 · 复核', 24, 46, { size: 21, w: 800 });
+  E('path', { d: 'M56 90V250', stroke: C.b0, 'stroke-width': 4 }, rv);
+  const n1 = G(rv, 56, 90); E('circle', { cx: 0, cy: 0, r: 10, fill: C.org }, n1); T(n1, '2026-06-30 评审通过', 24, 6, { size: 15, mono: true, w: 600 });
+  const n2 = G(rv, 56, 250); E('circle', { cx: 0, cy: 0, r: 10, fill: C.blue }, n2); T(n2, '2026-12-30 复核', 24, 6, { size: 15, mono: true, w: 600 });
+  const mk = E('circle', { cx: 56, cy: 90, r: 15, fill: 'none', stroke: C.blue, 'stroke-width': 3 }, rv);
+  const back = E('path', { d: 'M80 240C150 220 150 110 80 100', fill: 'none', stroke: C.blue, 'stroke-width': 2.5, 'stroke-dasharray': '6 5', 'marker-end': 'url(#arrB)' }, rv);
+  const backT = T(rv, '原样还原', 158, 176, { size: 15, fill: C.blue, w: 800 });
+  const ok = [['代码版本', '7f3a2c1'], ['运行环境', '06-30 快照'], ['回测结果', '完全一致']].map(([a, b], i) => {
+    const r = G(rv, 24, 312 + i * 50);
+    R(r, 0, -22, 322, 40, { rx: 10, fill: C.grn25 });
+    T(r, a, 14, 4, { size: 15, w: 700 });
+    T(r, b, 250, 4, { size: 14, mono: true, a: 'end', fill: C.gray, w: 600 });
+    check(r, 296, -2, 11);
+    return r;
+  });
+  return (t) => {
+    steps(t);
+    const a1 = A('r1');
+    rise(rep, P(t, a1 - 0.3, 0.6));
+    bars.forEach((b, i) => op(b, P(t, a1 + 0.2 + i * 0.03, 0.3)));
+    curves.forEach((c) => draw(c, P(t, a1 + 0.6, 1.6)));
+    rise(git, P(t, frac('r1', 0.46), 0.5));
+    commits.forEach((c, i) => pop(c, PB(t, frac('r1', 0.46) + 0.2 + i * 0.18, 0.4)));
+    rise(snap, P(t, frac('r1', 0.66), 0.5));
+    pk.forEach((r, i) => slide(r, P(t, frac('r1', 0.66) + 0.3 + i * 0.15, 0.4)));
+    rise(rv, P(t, A('r2') - 0.3, 0.5));
+    const m = eio(sg(t, A('r2') + 0.2, A('r2') + 1.0));
+    mk.setAttribute('cy', 90 + 160 * m);
+    draw(back, P(t, A('r2') + 1.0, 0.8));
+    op(backT, P(t, A('r2') + 1.3, 0.4));
+    ok.forEach((r, i) => slide(r, P(t, A('r2') + 1.6 + i * 0.35, 0.4)));
+  };
+}
+
+function scPublish(g) {
+  const steps = stepsBar(g);
+  const btn = G(g, 240, 160);
+  R(btn, -180, -32, 360, 64, { rx: 14, fill: C.blue });
+  T(btn, '一键发布到 Connect', 0, 8, { size: 22, a: 'middle', fill: '#fff', w: 800 });
+  const ripple = E('circle', { cx: 0, cy: 0, r: 0, fill: 'none', stroke: C.blue, 'stroke-width': 3 }, btn);
+  const sch = card(g, 60, 214, 360, 180, { rx: 14 });
+  T(sch, '定时调度', 24, 38, { size: 17, w: 800 });
+  E('circle', { cx: 62, cy: 98, r: 36, fill: C.b10, stroke: C.blue, 'stroke-width': 3 }, sch);
+  const hand = E('path', { d: 'M0 0V-26', stroke: C.navy, 'stroke-width': 3.5, 'stroke-linecap': 'round' }, G(sch, 62, 98));
+  E('path', { d: 'M62 98H80', stroke: C.navy, 'stroke-width': 3.5, 'stroke-linecap': 'round' }, sch);
+  T(sch, '每个交易日 15:30', 116, 92, { size: 22, mono: true, w: 700 });
+  T(sch, '盘后自动更新因子值与日报', 116, 118, { size: 14, fill: C.gray, w: 600 });
+  const days = ['12/08', '12/09', '12/10', '12/11'].map((d, i) => {
+    const c = G(sch, 52 + i * 84, 156);
+    R(c, -36, -14, 72, 28, { rx: 14, fill: C.grn25 });
+    T(c, d + ' ✓', 0, 5, { size: 13, mono: true, a: 'middle', fill: C.grn, w: 700 });
+    return c;
+  });
+  const mail = card(g, 60, 418, 360, 182, { rx: 14 });
+  T(mail, '自动推送', 24, 38, { size: 17, w: 800 });
+  const fm = person(mail, 296, 112, 1.3, C.navy);
+  T(mail, '基金经理', 296, 150, { size: 14, a: 'middle', w: 700 });
+  const env = envelope(mail, 60, 108, 1.1, C.blue);
+  const sent = T(mail, '因子日报 · 已推送', 24, 166, { size: 14, fill: C.grn, w: 800 });
+
+  const dash = card(g, 452, 112, 776, 466, { rx: 14 });
+  R(dash, 0, 0, 776, 52, { rx: 14, fill: C.b10 });
+  R(dash, 0, 30, 776, 22, { rx: 0, fill: C.b10 });
+  T(dash, '因子日报看板', 24, 34, { size: 19, w: 800 });
+  T(dash, 'connect.内网 / factor-daily', 170, 33, { size: 13, mono: true, fill: C.gray, w: 600 });
+  const priv = G(dash, 660, 26);
+  R(priv, -50, -15, 150, 30, { rx: 15, fill: '#fff', stroke: C.navy });
+  lock(priv, -30, 1, 0.75, C.navy);
+  T(priv, '仅授权可见', 30, 6, { size: 13, a: 'middle', w: 700 });
+  const kpi = [['今日 IC', '0.052', C.grn], ['近 20 日 ICIR', '0.71', C.blue], ['多空收益', '+0.38%', C.org]].map(([a, b, c], i) => {
+    const k = G(dash, 24 + i * 248, 76);
+    R(k, 0, 0, 230, 92, { rx: 12, fill: '#f7f9fc', stroke: C.line });
+    T(k, a, 18, 32, { size: 14, fill: C.gray, w: 700 });
+    T(k, b, 18, 72, { size: 30, mono: true, fill: c, w: 700 });
+    return k;
+  });
+  let d = '', y = 0;
+  for (let i = 0; i <= 70; i++) { y += 0.55 + (rn(i + 400) - 0.5) * 5; d += (i ? 'L' : 'M') + (36 + i * 10.2) + ' ' + (420 - y * 2.2).toFixed(1); }
+  const curve = E('path', { d, fill: 'none', stroke: C.blue, 'stroke-width': 3 }, dash);
+  T(dash, '示意数据', 752, 452, { size: 12, a: 'end', fill: C.dim, w: 600 });
+  return (t) => {
+    steps(t);
+    const u = A('u1');
+    rise(btn, P(t, u - 0.4, 0.5));
+    const pr = sg(t, u + 0.5, u + 0.75);
+    btn.setAttribute('transform', `translate(240 ${160 + (1 - P(t, u - 0.4, 0.5)) * 18}) scale(${1 - 0.05 * Math.sin(pr * Math.PI)})`);
+    const rp = sg(t, u + 0.6, u + 1.4);
+    ripple.setAttribute('r', 40 + rp * 160); op(ripple, rp > 0 && rp < 1 ? 1 - rp : 0);
+    rise(dash, P(t, u + 0.8, 0.6), 30);
+    kpi.forEach((k, i) => pop(k, PB(t, u + 1.2 + i * 0.2, 0.5)));
+    draw(curve, P(t, u + 1.4, 1.6));
+    rise(sch, P(t, u + 1.6, 0.5));
+    hand.setAttribute('transform', `rotate(${(t - u) * 220})`);
+    days.forEach((c, i) => pop(c, PB(t, u + 2.2 + i * 0.3, 0.4)));
+    rise(mail, P(t, A('u2') - 0.4, 0.5));
+    const f = eio(sg(t, A('u2') + 0.2, A('u2') + 1.2));
+    env.setAttribute('transform', `translate(${60 + f * 190} ${108 - Math.sin(f * Math.PI) * 40}) scale(${1 - f * 0.3})`);
+    op(env, f < 1 ? 1 : 0);
+    op(sent, P(t, A('u2') + 1.2, 0.3));
+    fm.setAttribute('transform', `translate(296 ${112 - 6 * Math.sin(sg(t, A('u2') + 1.2, A('u2') + 1.6) * Math.PI)}) scale(1.3)`);
+  };
+}
+
+function scDaily(g) {
+  kicker(g, '02 · 为什么值得用', 80, 98);
+  const title = G(g, 80, 136);
+  T(title, '从贵司的日常算起：新研究员入职第一周', 0, 0, { size: 30, w: 800 });
+  const la = card(g, 70, 168, 1140, 200, { fill: C.org25, stroke: '#f6d5c8' });
+  T(la, '传统方式', 30, 46, { size: 21, w: 800, fill: C.org });
+  person(la, 74, 120, 1.6, C.org);
+  const tasks = [['第 1 天', '安装 Python / R', '配置 IDE'], ['第 2 天', '装 200+ 个依赖包', '版本冲突排查'], ['第 3 天', '申请数据权限', '终于能干活']];
+  const chipsA = [];
+  tasks.forEach((d, i) => {
+    const col = G(la, 190 + i * 315, 30);
+    R(col, 0, 0, 295, 150, { rx: 12, fill: '#fff', stroke: '#f2d2c4' });
+    T(col, d[0], 18, 30, { size: 15, mono: true, fill: C.org, w: 700 });
+    [d[1], d[2]].forEach((s, j) => {
+      const c = G(col, 18, 52 + j * 46);
+      R(c, 0, 0, 259, 36, { rx: 8, fill: i === 2 && j === 1 ? C.org : '#fbe9e2' });
+      T(c, s, 14, 24, { size: 16, w: 700, fill: i === 2 && j === 1 ? '#fff' : C.navy });
+      c._x = 18; c._y = 52 + j * 46;
+      chipsA.push(c);
+    });
+  });
+  const lb = card(g, 70, 390, 1140, 200, { fill: C.grn25, stroke: '#d3e4c7' });
+  T(lb, '在 Posit 上', 30, 46, { size: 21, w: 800, fill: C.grn });
+  person(lb, 74, 120, 1.6, C.grn);
+  const flowB = [['账号开通', C.blue], ['浏览器打开 Workbench', C.teal], ['统一环境 · 开箱即用', C.navy]].map(([s, c], i) => {
+    const f = G(lb, 190 + i * 250, 70);
+    R(f, 0, 0, 224, 60, { rx: 12, fill: '#fff', stroke: c, sw: 2 });
+    T(f, s, 112, 37, { size: 17, a: 'middle', w: 800, fill: c });
+    if (i < 2) E('path', { d: 'M232 30H244', stroke: C.grn, 'stroke-width': 3, 'marker-end': 'url(#arrG)' }, f);
+    return f;
+  });
+  const go = G(lb, 1010, 100);
+  check(go, -60, 0, 24);
+  T(go, '当天开工', 0, 10, { size: 26, w: 800, fill: C.grn });
+  return (t) => {
+    rise(title, P(t, A('d0') - 0.2, 0.6));
+    rise(la, P(t, A('d1') - 0.4, 0.5));
+    chipsA.forEach((c, i) => slide(c, P(t, A('d1') + 0.2 + i * 0.6, 0.4), -14));
+    rise(lb, P(t, A('d2') - 0.4, 0.5));
+    flowB.forEach((f, i) => pop(f, PB(t, A('d2') + 0.2 + i * 0.4, 0.45)));
+    pop(go, PB(t, A('d2') + 1.5, 0.5));
+  };
+}
+
+function scDeliver(g) {
+  const title = G(g, 80, 118);
+  T(title, '最贵的等待：交付', 0, 0, { size: 30, w: 800 });
+  const ch = card(g, 70, 140, 1140, 200, { rx: 14 });
+  let d = '', y = 0;
+  const pts = [];
+  for (let i = 0; i <= 110; i++) { y += Math.sin(i / 9) * 1.6 + (rn(i + 50) - 0.5) * 5; const px = 40 + i * 9.7, py = 130 - y; pts.push([px, py]); d += (i ? 'L' : 'M') + px.toFixed(1) + ' ' + py.toFixed(1); }
+  const band = R(ch, 300, 18, 230, 150, { rx: 8, fill: C.sand });
+  const bandT = T(ch, '市场窗口', 415, 156, { size: 16, a: 'middle', w: 800, fill: '#a8761c' });
+  const price = E('path', { d, fill: 'none', stroke: C.navy, 'stroke-width': 2.5 }, ch);
+  for (let w = 0; w < 6; w++) T(ch, `第${w + 1}周`, 120 + w * 170, 190, { size: 13, a: 'middle', fill: C.dim, w: 600 });
+  const cur = G(ch, 120, 0);
+  E('path', { d: 'M0 44V172', stroke: C.org, 'stroke-width': 2.5, 'stroke-dasharray': '5 4' }, cur);
+  R(cur, -34, 22, 68, 22, { rx: 11, fill: C.org });
+  T(cur, '上线', 0, 38, { size: 13, a: 'middle', fill: '#fff', w: 800 });
+  const cur2 = G(ch, 360, 0);
+  E('path', { d: 'M0 44V172', stroke: C.grn, 'stroke-width': 3 }, cur2);
+  R(cur2, -44, 22, 88, 22, { rx: 11, fill: C.grn });
+  T(cur2, '已上线 ✓', 0, 38, { size: 13, a: 'middle', fill: '#fff', w: 800 });
+  const old = G(g, 0, 0);
+  const olds = [['研究员写好策略', '第 1 周', C.blue], ['提交 IT 重写', '第 2–3 周', C.gray], ['测试联调', '第 4–5 周', C.gray], ['上线', '第 6 周', C.org]].map(([a, b, c], i) => {
+    const n = G(old, 70 + i * 292, 368);
+    R(n, 0, 0, 262, 64, { rx: 12, fill: '#fff', stroke: c, sw: 2 });
+    T(n, a, 131, 30, { size: 18, a: 'middle', w: 800, fill: c });
+    T(n, b, 131, 52, { size: 13, a: 'middle', mono: true, fill: C.dim, w: 600 });
+    if (i < 3) E('path', { d: 'M266 32H286', stroke: C.b1, 'stroke-width': 3, 'marker-end': 'url(#arrS)' }, n);
+    return n;
+  });
+  const strike = E('path', { d: 'M70 400H1196', stroke: C.org, 'stroke-width': 3 }, g);
+  const nw = G(g, 0, 0);
+  const news = [['研究员写好策略', C.blue], ['自助发布到 Connect', C.teal], ['上线', C.grn]].map(([a, c], i) => {
+    const n = G(nw, 70 + i * 330, 462);
+    R(n, 0, 0, 290, 64, { rx: 12, fill: c });
+    T(n, a, 145, 40, { size: 19, a: 'middle', w: 800, fill: '#fff' });
+    if (i < 2) E('path', { d: 'M296 32H322', stroke: c, 'stroke-width': 3.5, 'marker-end': 'url(#arrG)' }, n);
+    return n;
+  });
+  const days = G(g, 1124, 494);
+  R(days, -90, -26, 180, 52, { rx: 26, fill: C.grn25, stroke: C.grn, sw: 2 });
+  T(days, '以天计', 0, 9, { size: 22, a: 'middle', w: 800, fill: C.grn });
+  return (t) => {
+    rise(title, P(t, A('v1') - 0.3, 0.5));
+    rise(ch, P(t, A('v1') - 0.2, 0.5));
+    draw(price, P(t, A('v1'), 1.4));
+    olds.forEach((n, i) => pop(n, PB(t, A('v1') + 1.6 + i * 0.55, 0.45)));
+    op(band, 0.55 * P(t, A('v1') + 0.6, 0.5));
+    const pass = sg(t, A('v2') + 1.0, Z('v2') - 0.4);
+    const cx = 120 + eio(sg(t, A('v2') - 0.6, Z('v2'))) * 830;
+    cur.setAttribute('transform', `translate(${cx} 0)`);
+    op(cur, P(t, A('v2') - 0.6, 0.3) * (1 - P(t, A('v3'), 0.4)));
+    band.setAttribute('fill', pass > 0.5 ? '#e3e6eb' : C.sand);
+    bandT.textContent = pass > 0.5 ? '窗口已过' : '市场窗口';
+    bandT.setAttribute('fill', pass > 0.5 ? C.dim : '#a8761c');
+    if (t > A('v3') + 1.4) { band.setAttribute('fill', C.mint); bandT.textContent = '赶上窗口'; bandT.setAttribute('fill', C.grn); }
+    op(old, 1 - 0.6 * P(t, A('v3'), 0.5));
+    draw(strike, P(t, A('v3') + 0.1, 0.5));
+    op(strike, P(t, A('v3'), 0.2));
+    news.forEach((n, i) => pop(n, PB(t, A('v3') + 0.5 + i * 0.4, 0.45)));
+    pop(cur2, PB(t, A('v3') + 1.5, 0.5));
+    pop(days, PB(t, A('v3') + 1.9, 0.5));
+  };
+}
+
+function scAudit(g) {
+  const title = G(g, 80, 118);
+  T(title, '隐性成本：结果追溯', 0, 0, { size: 30, w: 800 });
+  const who = G(g, 150, 300);
+  person(who, 0, 0, 2.4, C.navy);
+  T(who, '审计 / 投委会', 0, 74, { size: 17, a: 'middle', w: 800 });
+  const bub = G(g, 240, 196);
+  R(bub, 0, 0, 400, 78, { rx: 18, fill: '#fff', stroke: C.navy, sw: 2 });
+  E('path', { d: 'M30 76L10 104L64 76', fill: '#fff', stroke: C.navy, 'stroke-width': 2, 'stroke-linejoin': 'round' }, bub);
+  R(bub, 28, 70, 40, 10, { rx: 0, fill: '#fff' });
+  T(bub, '这个结果用的哪版代码？', 200, 49, { size: 24, a: 'middle', w: 800 });
+  const spots = [['个人电脑', 760, 170], ['U 盘', 1010, 190], ['邮件附件', 860, 260], ['网盘', 1110, 290], ['共享盘', 740, 340], ['聊天记录', 990, 370]];
+  const items = spots.map(([s, x, y], i) => {
+    const it = G(g, x, y);
+    R(it, -70, -22, 140, 44, { rx: 10, fill: '#fff', stroke: C.b1, dash: '5 4' });
+    T(it, s, -6, 6, { size: 16, a: 'middle', w: 700, fill: C.gray });
+    T(it, '?', 52, 7, { size: 18, a: 'middle', w: 800, fill: C.org });
+    it._i = i;
+    return it;
+  });
+  const sv = G(g, 0, 0);
+  server(sv, 120, 430, 110, C.navy);
+  T(sv, '服务器 · 代码集中存放', 175, 552, { size: 15, a: 'middle', w: 800 });
+  const tb = card(g, 560, 380, 660, 220, { rx: 14 });
+  const cols = [['时间', 20], ['操作', 150], ['人员', 250], ['代码版本', 360], ['环境快照', 490]];
+  R(tb, 0, 0, 660, 40, { rx: 14, fill: C.navy });
+  R(tb, 0, 20, 660, 20, { rx: 0, fill: C.navy });
+  cols.forEach(([s, x]) => T(tb, s, x, 26, { size: 14, fill: '#fff', w: 700 }));
+  const rowsD = [['06-28 10:12', '提交代码', '王研究员', 'a91c0e4', '—'], ['06-29 16:40', '集群回测', '王研究员', 'a91c0e4', '06-28'],
+    ['06-30 14:02', '评审报告', '王研究员', '7f3a2c1', '06-30'], ['07-01 15:30', '发布日报', '系统调度', '7f3a2c1', '06-30']];
+  const rows = rowsD.map((r, i) => {
+    const row = G(tb, 0, 48 + i * 42);
+    const hl = R(row, 8, 0, 644, 36, { rx: 8, fill: i === 2 ? '#e6eef7' : 'transparent', stroke: i === 2 ? C.blue : 'none', sw: 2 });
+    r.forEach((s, j) => T(row, s, cols[j][1], 24, { size: 14, mono: j !== 1 && j !== 2, w: 600, fill: j === 3 ? C.blue : C.navy }));
+    row._hl = hl;
+    return row;
+  });
+  return (t) => {
+    rise(title, P(t, A('a1') - 0.3, 0.5));
+    rise(who, P(t, A('a1'), 0.5));
+    pop(bub, PB(t, frac('a1', 0.42), 0.5));
+    const fly = eio(sg(t, A('a3') - 0.1, A('a3') + 1.0));
+    items.forEach((it) => {
+      const p = PB(t, A('a2') - 0.6 + it._i * 0.18, 0.45);
+      const jit = Math.sin(t * 5 + it._i * 2) * 3 * (1 - fly);
+      const x = it._x + (175 - it._x) * fly, y = it._y + (470 - it._y) * fly;
+      it.setAttribute('transform', `translate(${x + jit} ${y}) rotate(${jit}) scale(${(0.6 + 0.4 * Math.min(p, 1.08)) * (1 - 0.7 * fly)})`);
+      op(it, Math.min(1, p * 1.5) * (1 - sg(fly, 0.7, 1)));
+    });
+    rise(sv, P(t, A('a3') - 0.3, 0.5));
+    rise(tb, P(t, A('a3') + 1.0, 0.5));
+    rows.forEach((r, i) => slide(r, P(t, A('a3') + 1.4 + i * 0.3, 0.35), -16));
+    rows[2]._hl.setAttribute('stroke-width', 2 + 1.5 * Math.sin(Math.max(0, t - A('a3') - 3) * 5) ** 2);
+  };
+}
+
+function scGain(g) {
+  const title = G(g, 80, 118);
+  T(title, '三方各自省下什么', 0, 0, { size: 30, w: 800 });
+  const defs = [['对研究员', '省下折腾环境和', '等交付的时间', C.blue], ['对管理层', '研究留在平台上', '人走了，能力还在', C.teal], ['对 IT 和合规', '账号、权限、日志', '都是现成的', C.org]];
+  const cards = defs.map(([a, b, c, col], i) => {
+    const k = card(g, 70 + i * 390, 150, 360, 440, { band: col });
+    T(k, a, 30, 64, { size: 26, w: 800, fill: col });
+    T(k, b, 30, 104, { size: 19, w: 700 });
+    T(k, c, 30, 134, { size: 19, w: 700 });
+    return k;
+  });
+  const bars = [['折腾环境', '数天 → 当天'], ['等交付', '数周 → 以天计']].map(([s, w], i) => {
+    const b = G(cards[0], 30, 200 + i * 80);
+    T(b, s, 0, 0, { size: 15, fill: C.gray, w: 700 });
+    R(b, 0, 14, 300, 30, { rx: 8, fill: C.b10 });
+    const f = R(b, 0, 14, 300, 30, { rx: 8, fill: C.b1 });
+    const lab = T(b, '', 290, 35, { size: 14, a: 'end', w: 800, fill: C.grn });
+    return { f, lab, w };
+  });
+  const save = T(cards[0], '时间还给 Alpha 研究', 30, 400, { size: 18, w: 800, fill: C.blue });
+  const vault = G(cards[1], 120, 290);
+  [0, 1, 2].forEach((k) => R(vault, -60, -60 + k * 34, 120, 28, { rx: 6, fill: [C.teal, '#6fb3b6', '#a7d3d4'][k] }));
+  T(vault, '研究资产', 0, 70, { size: 15, a: 'middle', w: 800, fill: C.teal });
+  const leaver = person(cards[1], 260, 290, 1.6, C.b1);
+  const stay = T(cards[1], '代码 · 报告 · 环境都在平台', 30, 400, { size: 16, w: 800, fill: C.teal });
+  const checks = ['统一身份认证', '精细权限控制', '全链路审计日志'].map((s, i) => {
+    const r = G(cards[2], 30, 210 + i * 62);
+    R(r, 0, -24, 300, 46, { rx: 10, fill: C.org25 });
+    check(r, 26, -1, 12, C.grn);
+    T(r, s, 50, 5, { size: 17, w: 700 });
+    return r;
+  });
+  const noDiy = T(cards[2], '不用自己拼', 30, 400, { size: 18, w: 800, fill: C.org });
+  return (t) => {
+    rise(title, P(t, A('g1') - 0.4, 0.5));
+    const at = [A('g1'), A('g2'), A('g3')];
+    cards.forEach((k, i) => rise(k, P(t, at[i] - 0.3, 0.5), 26));
+    bars.forEach((b, i) => {
+      const s = eio(sg(t, at[0] + 1.0 + i * 0.3, at[0] + 2.4 + i * 0.3));
+      b.f.setAttribute('width', 300 * (1 - 0.8 * s));
+      b.lab.textContent = s > 0.5 ? b.w : '';
+    });
+    op(save, P(t, at[0] + 2.6, 0.4));
+    pop(vault, PB(t, at[1] + 0.6, 0.5));
+    const lv = sg(t, at[1] + 1.4, at[1] + 2.6);
+    leaver.setAttribute('transform', `translate(${260 + lv * 80} 290) scale(1.6)`);
+    op(leaver, P(t, at[1] + 0.6, 0.4) * (1 - lv));
+    op(stay, P(t, at[1] + 2.2, 0.4));
+    checks.forEach((r, i) => slide(r, P(t, at[2] + 0.6 + i * 0.4, 0.4)));
+    op(noDiy, P(t, at[2] + 2.2, 0.4));
+  };
+}
+
+function scDiy(g) {
+  kicker(g, '03 · 优势在哪里', 80, 98);
+  const title = G(g, 80, 136);
+  T(title, '先说和自建的差别', 0, 0, { size: 30, w: 800 });
+  const L = card(g, 70, 166, 540, 430, { fill: '#f1f3f7', stroke: '#e1e5ec' });
+  T(L, '用开源工具自己搭', 28, 46, { size: 21, w: 800, fill: C.gray });
+  const pcs = [['认证', 90, 112, -6], ['审计', 250, 98, 5], ['发布', 400, 120, -4], ['包管理', 150, 190, 4], ['运维监控', 340, 200, -7]].map(([s, x, y, r], i) => {
+    const p = G(L, x, y);
+    R(p, -62, -24, 124, 48, { rx: 10, fill: '#fff', stroke: C.b1, dash: '6 4', sw: 2 });
+    T(p, s, 0, 7, { size: 18, a: 'middle', w: 800, fill: C.gray });
+    p._r = r; p._i = i;
+    return p;
+  });
+  const cost = G(L, 28, 268);
+  T(cost, '长期运维投入', 0, 0, { size: 15, fill: C.gray, w: 700 });
+  E('path', { d: 'M0 130H480M0 130V20', stroke: C.b1, 'stroke-width': 1.5 }, cost);
+  const cline = E('path', { d: 'M0 120C80 116 140 100 200 86S330 52 480 24', fill: 'none', stroke: C.org, 'stroke-width': 3.5 }, cost);
+  ['第1年', '第3年', '第5年'].forEach((s, i) => T(cost, s, 40 + i * 200, 150, { size: 12, a: 'middle', fill: C.dim, w: 600 }));
+  const warn = G(L, 330, 290);
+  R(warn, -10, -20, 210, 36, { rx: 18, fill: C.org });
+  T(warn, '出了问题：没有原厂支持', 95, 4, { size: 14, a: 'middle', fill: '#fff', w: 800 });
+  const Rr = card(g, 670, 166, 540, 430, { stroke: C.blue, sw: 2 });
+  hexMark(Rr, 38, 40, 1.2);
+  T(Rr, 'Posit Team · 标准产品', 64, 48, { size: 21, w: 800, fill: C.blue });
+  const tiles = ['认证', '审计', '发布', '包管理'].map((s, i) => {
+    const tl = G(Rr, 140 + (i % 2) * 260, 130 + Math.floor(i / 2) * 92);
+    R(tl, -115, -34, 230, 68, { rx: 12, fill: [C.blue, C.teal, C.grn, C.org][i] });
+    T(tl, s + ' ✓', 0, 9, { size: 22, a: 'middle', w: 800, fill: '#fff' });
+    return tl;
+  });
+  const seal = G(Rr, 270, 352);
+  E('circle', { cx: 0, cy: 0, r: 56, fill: '#fff', stroke: C.navy, 'stroke-width': 3 }, seal);
+  E('circle', { cx: 0, cy: 0, r: 47, fill: 'none', stroke: C.navy, 'stroke-width': 1.2, 'stroke-dasharray': '3 3' }, seal);
+  T(seal, '原厂', 0, -4, { size: 20, a: 'middle', w: 800 });
+  T(seal, '负责', 0, 22, { size: 20, a: 'middle', w: 800 });
+  return (t) => {
+    rise(title, P(t, A('x1') - 0.3, 0.5));
+    rise(L, P(t, A('x1') + 0.3, 0.5));
+    pcs.forEach((p) => {
+      const s = PB(t, frac('x2', 0.35) + p._i * 0.45, 0.45);
+      const j = Math.sin(t * 3 + p._i * 1.7) * 2;
+      p.setAttribute('transform', `translate(${p._x} ${p._y + j}) rotate(${p._r + j}) scale(${0.55 + 0.45 * s})`);
+      op(p, Math.min(1, s * 1.6));
+    });
+    op(cost, P(t, A('x3') - 0.2, 0.4));
+    draw(cline, P(t, A('x3'), 1.8));
+    pop(warn, PB(t, A('x3') + 1.9, 0.45));
+    rise(Rr, P(t, A('x4') - 0.4, 0.5));
+    tiles.forEach((tl, i) => pop(tl, PB(t, A('x4') + 0.3 + i * 0.25, 0.45)));
+    const sp = PB(t, A('x4') + 1.8, 0.5);
+    seal.setAttribute('transform', `translate(270 352) rotate(${(1 - Math.min(sp, 1)) * -30}) scale(${0.4 + 0.6 * sp})`);
+    op(seal, Math.min(1, sp * 1.5));
+  };
+}
+
+function scSecure(g) {
+  const title = G(g, 80, 118);
+  T(title, '安全：部署在贵司自己的机房或私有云', 0, 0, { size: 30, w: 800 });
+  const term = G(g, 140, 360);
+  person(term, -30, -10, 1.3, C.b4); person(term, 26, -10, 1.3, C.b4);
+  R(term, -60, 28, 120, 74, { rx: 8, fill: '#fff', stroke: C.b4, sw: 2 });
+  R(term, -52, 36, 104, 50, { rx: 4, fill: C.b10 });
+  T(term, '办公网终端', 0, 128, { size: 16, a: 'middle', w: 800 });
+  T(term, '仅需浏览器', 0, 150, { size: 14, a: 'middle', fill: C.gray, w: 600 });
+  const https = E('path', { d: 'M212 400H324', stroke: C.blue, 'stroke-width': 3, 'marker-end': 'url(#arrB)' }, g);
+  const httpsT = T(g, 'HTTPS / TLS', 268, 388, { size: 12.5, a: 'middle', mono: true, fill: C.blue, w: 700 });
+  const wall = G(g, 338, 160);
+  for (let r = 0; r < 14; r++) R(wall, (r % 2) * 8, r * 30, 22, 26, { rx: 3, fill: r % 2 ? '#f08a63' : C.org });
+  const zone = G(g, 0, 0);
+  R(zone, 380, 150, 720, 446, { rx: 22, fill: '#fff', stroke: C.navy, sw: 2.5, dash: '12 8' });
+  const lab = G(zone, 404, 150);
+  R(lab, 0, -17, 280, 34, { rx: 17, fill: C.navy });
+  lock(lab, 22, 1, 0.9, '#fff');
+  T(lab, '贵司机房 / 私有云 · 企业内网', 40, 6, { size: 15, fill: '#fff' });
+  const prods = PRODUCTS.map((p, i) => {
+    const b = G(zone, 405 + i * 228, 188);
+    R(b, 0, 0, 212, 86, { rx: 12, fill: p.c });
+    T(b, p.name, 106, 38, { size: p.name.length > 10 ? 17 : 20, a: 'middle', mono: true, fill: '#fff' });
+    T(b, p.role, 106, 66, { size: 15, a: 'middle', fill: '#fff', w: 700 });
+    return b;
+  });
+  const bars = [['计算资源池 · Kubernetes / Slurm · CPU / GPU 弹性调度', 405, 296, 668], ['数据区 · 行情库 · 数仓 · 数据湖', 405, 370, 668],
+    ['统一身份 · AD / LDAP · SAML / OIDC', 405, 444, 326], ['审计日志 → SIEM / 日志平台', 747, 444, 326]].map(([s, x, y, w], i) => {
+    const b = G(zone, x, y);
+    R(b, 0, 0, w, 58, { rx: 12, fill: i < 2 ? C.b10 : '#f3f6fa', stroke: C.line });
+    T(b, s, w / 2, 36, { size: 16, a: 'middle', w: 700 });
+    return b;
+  });
+  const cloud = G(g, 1186, 300);
+  E('path', { d: 'M-52 22H52A26 26 0 0 0 46-26A34 34 0 0 0-18-36A30 30 0 0 0-52 0A22 22 0 0 0-52 22Z', fill: '#fff', stroke: C.b1, 'stroke-width': 2.5 }, cloud);
+  T(cloud, '公网', 0, 4, { size: 15, a: 'middle', w: 800, fill: C.gray });
+  T(cloud, 'CRAN · PyPI', 0, 50, { size: 12.5, a: 'middle', mono: true, fill: C.gray, w: 600 });
+  const wire = E('path', { d: 'M1134 320C1120 340 1110 360 1100 380', stroke: C.b1, 'stroke-width': 3, fill: 'none', 'stroke-dasharray': '6 5' }, g);
+  const cut = cross(g, 1118, 352, 15, C.org);
+  const off = G(g, 1186, 430);
+  T(off, '完全离线', 0, 0, { size: 16, a: 'middle', w: 800, fill: C.org });
+  T(off, '审核后导入', 0, 22, { size: 13, a: 'middle', w: 600, fill: C.gray });
+  const toks = [['数据', C.b4], ['代码', C.blue], ['模型', C.teal]].map(([s, c], i) => {
+    const k = G(g, 600 + i * 110, 548);
+    E('circle', { cx: 0, cy: 0, r: 24, fill: c }, k);
+    T(k, s, 0, 6, { size: 14, a: 'middle', w: 800, fill: '#fff' });
+    k._i = i;
+    return k;
+  });
+  const stay = G(g, 1186, 520);
+  T(stay, '数据 · 代码 · 模型', 0, 0, { size: 14, a: 'middle', w: 800, fill: C.navy });
+  T(stay, '不出内网', 0, 24, { size: 18, a: 'middle', w: 800, fill: C.navy });
+  return (t) => {
+    rise(title, P(t, A('s1') - 0.3, 0.5));
+    rise(term, P(t, A('s1'), 0.5));
+    draw(https, P(t, A('s1') + 0.4, 0.5)); op(httpsT, P(t, A('s1') + 0.6, 0.4));
+    rise(wall, P(t, A('s1') + 0.3, 0.5));
+    op(zone, P(t, A('s1') + 0.6, 0.6));
+    prods.forEach((b, i) => pop(b, PB(t, A('s1') + 1.0 + i * 0.25, 0.45)));
+    bars.forEach((b, i) => rise(b, P(t, A('s1') + 1.8 + i * 0.25, 0.4)));
+    rise(cloud, P(t, A('s2') - 0.2, 0.4));
+    draw(wire, P(t, A('s2'), 0.4));
+    pop(cut, PB(t, A('s2') + 0.5, 0.4));
+    op(off, P(t, A('s2') + 0.7, 0.4));
+    const ph = Math.max(0, t - A('s2') - 0.9);
+    const push = Math.abs(Math.sin(ph * 1.7)) * 250;
+    toks.forEach((k) => {
+      k.setAttribute('transform', `translate(${k._x + push} ${548 - Math.sin(ph * 3.4 + k._i) * 5})`);
+      op(k, P(t, A('s2') + 0.6 + k._i * 0.15, 0.4));
+    });
+    rise(stay, P(t, A('s2') + 1.4, 0.5));
+  };
+}
+
+function scIdentity(g) {
+  const title = G(g, 60, 112);
+  T(title, '统一身份 · 精细权限 · 全程留痕', 0, 0, { size: 24, w: 800 });
+  const au = card(g, 60, 134, 370, 168, { rx: 14, band: C.blue });
+  T(au, '对接现有身份体系', 22, 44, { size: 18, w: 800 });
+  const ids = [['AD / LDAP', 84, 84], ['SAML', 210, 84], ['OIDC', 306, 84], ['Kerberos', 84, 132], ['多因素认证', 222, 132]].map(([s, x, y]) =>
+    chip(au, x, y, s.length > 6 ? 130 : 90, s, { size: 14, mono: /[A-Z]/.test(s), fill: '#eef3f9', stroke: C.b1 }));
+  const pm = card(g, 60, 318, 370, 282, { rx: 14, band: C.teal });
+  T(pm, '权限细到每个人、每份报告', 22, 44, { size: 18, w: 800 });
+  const repN = ['因子日报', '风险看板', '模型 API'], ppl = ['王研究员', '李经理', '风控 张'];
+  repN.forEach((s, j) => T(pm, s, 168 + j * 72, 80, { size: 13, a: 'middle', w: 700, fill: C.gray }));
+  const grid = [[1, 0, 1], [1, 1, 0], [1, 1, 1]];
+  const marks = [];
+  ppl.forEach((s, i) => {
+    T(pm, s, 22, 124 + i * 52, { size: 15, w: 700 });
+    grid[i].forEach((v, j) => { const m = v ? check(pm, 168 + j * 72, 119 + i * 52, 13, C.grn) : lock(pm, 168 + j * 72, 119 + i * 52, 1.1, C.dim); marks.push(m); });
+  });
+  const log = card(g, 452, 112, 776, 466, { rx: 14 });
+  R(log, 0, 0, 776, 48, { rx: 14, fill: C.navy });
+  R(log, 0, 28, 776, 20, { rx: 0, fill: C.navy });
+  T(log, '操作日志 · 实时留痕', 24, 31, { size: 17, fill: '#fff', w: 800 });
+  const live = E('circle', { cx: 740, cy: 24, r: 6, fill: C.grn }, log);
+  const LOGS = [['09:30:12', '王研究员', '登录 Workbench（单点登录）'], ['09:41:07', '王研究员', '提交回测任务 × 312'], ['11:02:45', '李经理', '查看 因子日报看板'],
+    ['13:15:20', '王研究员', '发布 因子评审报告 v1.0'], ['15:30:00', '系统调度', '运行 因子日报 · 推送基金经理'], ['15:31:48', '风控 张', '导出 风险报表'],
+    ['16:05:33', '管理员', '调整 看板访问权限'], ['16:20:09', 'Package Manager', '拦截 含已知漏洞的包']];
+  const clip = E('clipPath', { id: 'logclip' }, svg.querySelector('defs'));
+  R(clip, 0, 56, 776, 300, { rx: 0 });
+  const box = E('g', { 'clip-path': 'url(#logclip)' }, log);
+  const rows = LOGS.map((r, i) => {
+    const row = G(box, 0, 0);
+    R(row, 16, -26, 744, 38, { rx: 8, fill: i % 2 ? '#fff' : '#f6f8fb' });
+    T(row, r[0], 32, 0, { size: 14, mono: true, fill: C.gray, w: 600 });
+    T(row, r[1], 140, 0, { size: 15, w: 800, fill: r[1] === 'Package Manager' ? C.org : C.navy });
+    T(row, r[2], 300, 0, { size: 15, w: 600 });
+    row._i = i;
+    return row;
+  });
+  const siem = G(log, 388, 410);
+  E('path', { d: 'M0 -50V-22', stroke: C.blue, 'stroke-width': 3, 'marker-end': 'url(#arrB)' }, siem);
+  R(siem, -200, -16, 400, 46, { rx: 12, fill: C.b10, stroke: C.blue, sw: 2 });
+  T(siem, '接入贵司 SIEM / 日志审计平台', 0, 14, { size: 17, a: 'middle', w: 800, fill: C.blue });
+  return (t) => {
+    rise(title, P(t, A('i1') - 0.4, 0.5));
+    rise(au, P(t, A('i1') - 0.2, 0.5));
+    ids.forEach((c, i) => pop(c, PB(t, A('i1') + 0.3 + i * 0.2, 0.4)));
+    rise(pm, P(t, frac('i1', 0.5), 0.5));
+    marks.forEach((m, i) => pop(m, PB(t, frac('i1', 0.5) + 0.3 + i * 0.1, 0.35)));
+    rise(log, P(t, A('i2') - 0.3, 0.5), 24);
+    const sc = Math.max(0, t - A('i2'));
+    rows.forEach((r) => {
+      const y = 92 + r._i * 46 - Math.max(0, sc - 1.2) * 34;
+      r.setAttribute('transform', `translate(0 ${y})`);
+      op(r, P(t, A('i2') + r._i * 0.22, 0.3));
+    });
+    op(live, 0.5 + 0.5 * Math.sin(t * 6));
+    rise(siem, P(t, A('i2') + 1.4, 0.5));
+  };
+}
+
+function scComply(g) {
+  const title = G(g, 80, 118);
+  T(title, '合规要求对照', 0, 0, { size: 30, w: 800 });
+  const tb = card(g, 70, 140, 1140, 392, { rx: 14 });
+  R(tb, 0, 0, 1140, 46, { rx: 14, fill: C.navy });
+  R(tb, 0, 24, 1140, 22, { rx: 0, fill: C.navy });
+  T(tb, '监管 / 内控关注点', 28, 30, { size: 16, fill: '#fff', w: 800 });
+  T(tb, 'Posit 支撑能力', 470, 30, { size: 16, fill: '#fff', w: 800 });
+  const rowsD = [['网络安全等级保护（等保 2.0）', '私有化部署 · 统一身份认证 · 访问控制 · 安全审计日志'],
+    ['证券期货业网络和信息安全管理办法', '部署于自有环境 · 账号权限集中管理 · 操作可追溯'],
+    ['数据安全法 · 个人信息保护法', '数据不出域 · 按权限访问 · 敏感凭证集中托管'],
+    ['模型风险管理 / 投研内控', 'Git 版本化 · 环境快照 · 发布留痕，全生命周期可回溯'],
+    ['信息系统审计', '登录、会话、内容访问日志可导出']];
+  const rows = rowsD.map(([a, b], i) => {
+    const r = G(tb, 0, 46 + i * 69);
+    if (i) E('path', { d: 'M20 0H1120', stroke: C.line, 'stroke-width': 1.2 }, r);
+    T(r, a, 28, 42, { size: 17, w: 800 });
+    T(r, b, 470, 42, { size: 16, w: 600, fill: C.gray });
+    check(r, 1100, 36, 12, C.grn);
+    return r;
+  });
+  const ban = G(g, 640, 566);
+  R(ban, -570, -28, 1140, 56, { rx: 14, fill: C.b10 });
+  T(ban, '最终合规认定结合贵司整体安全体系 ·', -455, 8, { size: 20, a: 'start', w: 800, fill: C.blue });
+  brandLogo(ban, -28, -1, 112);
+  T(ban, '全程配合', 94, 8, { size: 20, a: 'start', w: 700, fill: C.blue });
+  return (t) => {
+    rise(title, P(t, A('c1') - 0.3, 0.5));
+    rise(tb, P(t, A('c1'), 0.5));
+    rows.forEach((r, i) => slide(r, P(t, A('c1') + 0.6 + i * 0.5, 0.4), -20));
+    rise(ban, P(t, A('c2') + 0.2, 0.5));
+  };
+}
+
+function scBound(g) {
+  const title = G(g, 80, 118);
+  T(title, '边界也说清楚', 0, 0, { size: 30, w: 800 });
+  const L = card(g, 70, 150, 620, 440, { fill: C.grn25, stroke: '#cfe0c2', sw: 2 });
+  T(L, '平台负责 · 投研', 30, 52, { size: 24, w: 800, fill: C.grn });
+  T(L, 'Posit 产出：', 30, 92, { size: 16, w: 700, fill: C.gray });
+  const outs = ['因子信号', '研究报告', '模型 API', '风险看板'].map((s, i) => {
+    const c = G(L, 160 + (i % 2) * 280, 170 + Math.floor(i / 2) * 96);
+    R(c, -125, -34, 250, 68, { rx: 14, fill: '#fff', stroke: C.grn, sw: 2 });
+    T(c, s, 0, 8, { size: 22, a: 'middle', w: 800, fill: C.navy });
+    return c;
+  });
+  const lnote = G(L, 30, 350);
+  R(lnote, 0, 0, 560, 56, { rx: 12, fill: '#fff', stroke: '#cfe0c2' });
+  check(lnote, 30, 28, 12);
+  T(lnote, '研究、回测、评审、发布，全在平台内闭环', 56, 34, { size: 17, w: 700, fill: C.navy });
+  const Rr = card(g, 800, 150, 410, 440, { fill: '#f1f2f5', stroke: C.b1, sw: 2, dash: '8 6' });
+  T(Rr, '交易系统', 30, 52, { size: 24, w: 800, fill: C.gray });
+  const sys = ['交易执行', 'OMS', 'EMS'].map((s, i) => {
+    const c = G(Rr, 205, 140 + i * 84);
+    R(c, -150, -30, 300, 60, { rx: 12, fill: '#fff', stroke: C.b0 });
+    T(c, s, 0, 8, { size: 21, a: 'middle', w: 800, fill: C.dim, mono: s.length === 3 });
+    return c;
+  });
+  const stamp = G(Rr, 205, 395);
+  R(stamp, -110, -26, 220, 52, { rx: 10, fill: 'none', stroke: C.org, sw: 3 });
+  T(stamp, '不替代', 0, 10, { size: 26, a: 'middle', w: 800, fill: C.org });
+  const arrow = E('path', { d: 'M640 360H790', stroke: C.blue, 'stroke-width': 4, 'marker-end': 'url(#arrB)' }, g);
+  const aT = T(g, '信号输出', 715, 346, { size: 15, a: 'middle', w: 800, fill: C.blue });
+  return (t) => {
+    rise(title, P(t, A('b1') - 0.3, 0.5));
+    rise(L, P(t, frac('b1', 0.4), 0.5));
+    outs.forEach((c, i) => pop(c, PB(t, frac('b1', 0.55) + i * 0.25, 0.45)));
+    rise(lnote, P(t, frac('b1', 0.55) + 1.2, 0.5));
+    rise(Rr, P(t, A('b2') - 0.2, 0.5));
+    sys.forEach((c, i) => slide(c, P(t, A('b2') + 0.2 + i * 0.3, 0.4), 20));
+    draw(arrow, P(t, A('b2') + 0.8, 0.5)); op(aT, P(t, A('b2') + 1.0, 0.4));
+    const sp = PB(t, A('b2') + 2.0, 0.45);
+    stamp.setAttribute('transform', `translate(205 395) rotate(${-8 * Math.min(1, sp)}) scale(${1.6 - 0.6 * Math.min(1, sp)})`);
+    op(stamp, Math.min(1, sp * 1.5));
+  };
+}
+
+function scPath(g) {
+  kicker(g, '04 · 落地与下一步', 80, 98);
+  const title = G(g, 80, 136);
+  T(title, '三步落地，每一步都可以停下来看效果', 0, 0, { size: 30, w: 800 });
+  const line = E('path', { d: 'M150 186H1130', stroke: C.b0, 'stroke-width': 6, 'stroke-linecap': 'round', fill: 'none' }, g);
+  const prog = E('path', { d: 'M150 186H1130', stroke: C.blue, 'stroke-width': 6, 'stroke-linecap': 'round', fill: 'none' }, g);
+  const ST = [['阶段一 · POC', '2–4 周', ['私有化部署 Posit Team', '对接身份认证与数据源', '1–2 个真实因子走通全流程'], C.blue, 'l1'],
+    ['阶段二 · 团队试点', '1–3 个月', ['迁移研究工作负载', '接入计算集群与内部包仓库', '首批日报、看板、API 投产'], C.teal, 'l2'],
+    ['阶段三 · 全面推广', '持续演进', ['推广至金工、风控、资产配置', '建立研究资产与发布规范', '对接 CI/CD 与数据中台'], C.grn, 'l3']];
+  const xs = [250, 640, 1030];
+  const nodes = ST.map((s, i) => {
+    const n = G(g, xs[i], 186);
+    E('circle', { cx: 0, cy: 0, r: 20, fill: '#fff', stroke: s[3], 'stroke-width': 5 }, n);
+    T(n, String(i + 1), 0, 7, { size: 18, a: 'middle', mono: true, fill: s[3] });
+    return n;
+  });
+  const cards = ST.map((s, i) => {
+    const k = card(g, xs[i] - 180, 224, 360, 318, { band: s[3] });
+    T(k, s[0], 26, 48, { size: 17, mono: true, fill: s[3], w: 700 });
+    T(k, s[1], 26, 98, { size: 36, w: 800 });
+    s[2].forEach((b, j) => { E('circle', { cx: 34, cy: 154 + j * 48, r: 4.5, fill: s[3] }, k); T(k, b, 50, 160 + j * 48, { size: 17, w: 600 }); });
+    return k;
+  });
+  const gates = [445, 835].map((x) => { const gt = chip(g, x, 186, 92, '评估 ✓', { size: 13, fill: '#fff', stroke: C.grn, color: C.grn }); return gt; });
+  const band = G(g, 640, 572);
+  R(band, -570, -26, 1140, 52, { rx: 14, fill: C.navy });
+  T(band, '部署实施 · 培训赋能 · 原厂技术支持 ——', -520, 7, { size: 19, a: 'start', w: 900, fill: '#fff' });
+  brandLogo(band, -78, -1, 108, true);
+  T(band, '× Posit 全程有人跟着', 40, 7, { size: 19, a: 'start', w: 800, fill: '#fff' });
+  return (t) => {
+    rise(title, P(t, A('l0') - 0.3, 0.5));
+    draw(line, P(t, A('l0'), 1.0));
+    const want = t < A('l1') ? 0 : t < A('l2') ? (xs[0] - 150) / 980 : t < A('l3') ? (xs[1] - 150) / 980 : (xs[2] - 150) / 980;
+    prog._p = prog._p == null ? 0 : prog._p + (want - prog._p) * 0.08;
+    if (t < A('l0') + 0.1) prog._p = 0;
+    draw(prog, prog._p);
+    ST.forEach((s, i) => { pop(nodes[i], PB(t, A(s[4]) - 0.2, 0.45)); rise(cards[i], P(t, A(s[4]), 0.5), 26); });
+    gates.forEach((gt, i) => pop(gt, PB(t, A(ST[i + 1][4]) - 0.4, 0.4)));
+    rise(band, P(t, A('l4') - 0.2, 0.5));
+  };
+}
+
+function scResult(g) {
+  T(g, '策略投产周期', 640, 176, { size: 24, a: 'middle', w: 700, fill: C.gray });
+  const wk = G(g, 400, 320);
+  T(wk, '按周', 0, 0, { size: 104, a: 'middle', w: 800, fill: C.org });
+  const strike = E('path', { d: 'M-130 -34H130', stroke: C.navy, 'stroke-width': 7, 'stroke-linecap': 'round' }, wk);
+  const ar = E('path', { d: 'M560 286H710', stroke: C.blue, 'stroke-width': 6, 'marker-end': 'url(#arrB)' }, g);
+  const dy = G(g, 890, 320);
+  T(dy, '按天', 0, 0, { size: 104, a: 'middle', w: 800, fill: C.blue });
+  const blocks = G(g, 0, 0);
+  const wkB = [0, 1, 2, 3, 4, 5].map((i) => R(blocks, 250 + i * 130, 398, 120, 34, { rx: 8, fill: '#fbe3d8' }));
+  const dyB = [0, 1, 2, 3, 4].map((i) => R(blocks, 250 + i * 30, 398, 24, 34, { rx: 6, fill: C.blue }));
+  const note = T(g, '典型客户场景下的效果描述 · 具体以 POC 评估结果为准', 640, 500, { size: 17, a: 'middle', w: 600, fill: C.dim });
+  return (t) => {
+    const a = A('k1');
+    pop(wk, PB(t, a - 0.2, 0.5));
+    draw(strike, P(t, a + 1.0, 0.4));
+    draw(ar, P(t, a + 1.2, 0.4));
+    pop(dy, PB(t, a + 1.5, 0.5));
+    const s = eio(sg(t, a + 0.4, a + 1.8));
+    wkB.forEach((b, i) => { b.setAttribute('width', 120 * (1 - s) + 0.01); b.setAttribute('x', 250 + i * 130 * (1 - s)); op(b, P(t, a, 0.4) * (1 - s)); });
+    dyB.forEach((b) => op(b, P(t, a + 1.6, 0.4)));
+    op(note, P(t, a + 2.4, 0.5));
+  };
+}
+
+function scAsk(g) {
+  const title = G(g, 640, 130);
+  T(title, '下次交流，请 IT 的同事一起来', 0, 0, { size: 32, a: 'middle', w: 800 });
+  const table = G(g, 640, 244);
+  R(table, -150, -34, 300, 68, { rx: 34, fill: C.navy });
+  T(table, 'POC 沟通会', 0, 9, { size: 22, a: 'middle', w: 800, fill: '#fff' });
+  const q = G(g, 0, 0), it = G(g, 0, 0);
+  [0, 1, 2].forEach((i) => { person(q, -40 + i * 40, 244, 1.5, C.blue); person(it, -40 + i * 40, 244, 1.5, C.teal); });
+  const qT = T(q, '量化团队', 0, 300, { size: 16, a: 'middle', w: 800, fill: C.blue });
+  const iT = T(it, 'IT / 安全团队', 0, 300, { size: 16, a: 'middle', w: 800, fill: C.teal });
+  const topics = [['部署架构', '私有化 · 集群 · 离线'], ['账号对接', 'AD / LDAP · 单点登录'], ['安全审计', '权限 · 日志 · SIEM']].map(([a, b], i) => {
+    const c = card(g, 130 + i * 350, 350, 320, 132, { band: [C.blue, C.teal, C.org][i] });
+    T(c, a, 160, 66, { size: 26, a: 'middle', w: 800 });
+    T(c, b, 160, 102, { size: 15, a: 'middle', w: 600, fill: C.gray });
+    return c;
+  });
+  const fast = G(g, 640, 556);
+  R(fast, -230, -28, 460, 56, { rx: 28, fill: C.grn25, stroke: C.grn, sw: 2 });
+  T(fast, '有他们在场，POC 更快定下来', 0, 8, { size: 20, a: 'middle', w: 800, fill: C.grn });
+  return (t) => {
+    rise(title, P(t, A('q1') - 0.3, 0.5));
+    const m = eio(sg(t, A('q1') + 0.6, A('q1') + 2.0));
+    q.setAttribute('transform', `translate(${200 + m * 160} 0)`); op(q, P(t, A('q1'), 0.4));
+    it.setAttribute('transform', `translate(${1080 - m * 160} 0)`); op(it, P(t, A('q1') + 1.4, 0.4));
+    op(qT, 1); op(iT, 1);
+    pop(table, PB(t, A('q1') + 1.8, 0.5));
+    topics.forEach((c, i) => rise(c, P(t, frac('q2', i / 3), 0.45), 24));
+    pop(fast, PB(t, A('q3') + 1.2, 0.5));
+  };
+}
+
+function scClose(g) {
+  const hx = [[1070, 210, 70, C.blue], [1166, 268, 42, C.org], [1140, 152, 30, C.grn], [190, 500, 54, C.teal], [126, 430, 30, C.yel]]
+    .map(([x, y, r, c], i) => { const h = G(g, x, y); E('path', { d: hexD(0, 0, r), fill: c }, h); h._i = i; return h; });
+  const b = G(g, 640, 228);
+  brandLogo(b, -250, 0, 500);
+  const ln = R(g, 560, 326, 160, 5, { rx: 2.5, fill: C.blue });
+  const s1 = G(g, 640, 390);
+  T(s1, '期待从一次 POC 开始', 0, 0, { size: 36, a: 'middle', w: 800, fill: C.blue });
+  const s2 = G(g, 640, 456);
+  T(s2, 'Posit 原厂技术 ·', -268, 6, { size: 19, a: 'start', w: 700, fill: C.gray });
+  brandLogo(s2, -78, -2, 100);
+  T(s2, '实施与服务', 32, 6, { size: 19, a: 'start', w: 700, fill: C.gray });
+  return (t) => {
+    const a = A('z1');
+    hx.forEach((h) => { op(h, 0.85 * P(t, a - 0.4 + h._i * 0.12, 0.8)); h.setAttribute('transform', `translate(${h._x} ${h._y + Math.sin(t * 0.7 + h._i) * 6})`); });
+    rise(b, P(t, a - 0.3, 0.7), 24);
+    ln.setAttribute('width', 160 * P(t, a + 0.3, 0.6)); ln.setAttribute('x', 640 - 80 * P(t, a + 0.3, 0.6));
+    rise(s1, P(t, frac('z1', 0.4), 0.6));
+    rise(s2, P(t, frac('z1', 0.55), 0.5));
+  };
+}
+
+const SUBS = { h1: '平台、三大产品，和一个新因子的旅程', h2: '从贵司的日常算起', h3: '相对自建、安全合规，以及边界', h4: '三步落地，从一次 POC 开始' };
+function buildChapter() {
+  const g = E('g', { opacity: 0 }, chapLayer);
+  R(g, 0, 56, 1280, 664, { rx: 0, fill: '#fff' });
+  const band = R(g, 0, 56, 14, 664, { rx: 0, fill: C.blue });
+  const no = T(g, '01', 150, 400, { size: 180, mono: true, w: 700, fill: C.blue });
+  const tt = T(g, '', 520, 360, { size: 60, w: 800 });
+  const st = T(g, '', 522, 412, { size: 24, w: 600, fill: C.gray });
+  const hx = G(g, 1110, 560);
+  [[0, 0, 60, C.blue], [96, -40, 36, C.org], [70, 64, 28, C.grn]].forEach(([x, y, r, c]) => E('path', { d: hexD(x, y, r), fill: c, opacity: 0.9 }, hx));
+  const dots = [0, 1, 2, 3].map((i) => E('rect', { x: 522 + i * 54, y: 448, width: 44, height: 6, rx: 3, fill: C.b0 }, g));
+  const COLS = [C.blue, C.teal, C.org, C.grn];
+  return (t) => {
+    let best = null;
+    for (const id of ['h1', 'h2', 'h3', 'h4']) { const l = LN[id]; if (t >= l.at - 0.5 && t <= l.end + 0.9) best = l; }
+    if (!best) { op(g, 0); return; }
+    const i = +best.id[1] - 1;
+    const v = Math.min(P(t, best.at - 0.5, 0.4), 1 - P(t, best.end + 0.45, 0.4));
+    op(g, v);
+    band.setAttribute('width', 14 + 30 * v);
+    band.setAttribute('fill', COLS[i]);
+    no.textContent = '0' + (i + 1); no.setAttribute('fill', COLS[i]);
+    no.setAttribute('x', 150 - (1 - v) * 40);
+    tt.textContent = best.text.replace(/^.\s·\s/, '');
+    st.textContent = SUBS[best.id];
+    dots.forEach((d, k) => d.setAttribute('fill', k <= i ? COLS[k] : C.b0));
+  };
+}
+
+/* ---------- official demo clips ---------- */
+const DEMOS = [
+  { from: 't1', to: 't1b', src: 'demo/wb-ides.mp4', len: 8.3, url: 'Posit Workbench · 新建研究会话',
+    notes: [['t1', '浏览器里新建会话：RStudio · VS Code · Jupyter · Positron 任选'], ['t1b', '大任务提交到 Kubernetes / Slurm 集群']] },
+  { from: 't2', to: 't2b', src: 'demo/cn-list.mp4', len: 9.8, url: 'Posit Connect · 已发布内容',
+    notes: [['t2', '报告、看板、模型接口，发布在同一个内容目录'], ['t2b', '定时运行 · 自动推送']] },
+  { from: 't3', to: 't3b', src: 'demo/ppm-repro.mp4', len: 9.3, url: 'Posit Package Manager · 日期快照',
+    notes: [['t3', '每个包来源可查 · 漏洞可提示、可拦截'], ['t3b', '日期快照：环境回到任意历史日期']] },
+  { from: 'u2', to: 'u2', src: 'demo/cn-share.mp4', len: 8.4, src0: 0.8, url: 'Posit Connect · 访问权限',
+    notes: [['u2', '看板只对授权的人和组开放']] },
+  { from: 'i1', to: 'i1', src: 'demo/wb-auth.mp4', len: 12.8, src0: 1.8, url: 'Posit Workbench · 统一身份登录',
+    notes: [['i1', '沿用贵司现有 AD / 单点登录，不另建账号']] }
+];
+let demoSrc = '';
+function planDemos() {
+  DEMOS.forEach((d) => { d.a = A(d.from) - 0.15; d.b = Z(d.to) + 0.35; });
+  DEMOS.forEach((d, i) => { const n = DEMOS[i + 1]; if (n && n.a - d.b < 1.2) d.b = n.a; });
+}
+function activeDemo(t) {
+  for (const d of DEMOS) if (t >= d.a && t < d.b) return { d, a: d.a, b: d.b };
+  return null;
+}
+function syncDemo(t) {
+  const hit = running ? activeDemo(t) : null;
+  const box = $('#demo'), v = $('#dv'), note = $('#note');
+  if (!hit) { box.classList.remove('on'); if (!v.paused) v.pause(); return; }
+  const { d, a, b } = hit;
+  box.classList.add('on');
+  if ($('#demoUrl').textContent !== d.url) $('#demoUrl').textContent = d.url;
+  let nt = '';
+  d.notes.forEach(([id, s]) => { if (t >= A(id) - 0.1) nt = s; });
+  if (note.textContent !== nt) { note.textContent = nt; }
+  note.classList.toggle('off', !nt);
+  const src0 = d.src0 || 0, span = d.len - src0, win = Math.max(0.5, b - a);
+  const rate = Math.min(1.3, Math.max(0.6, span / win));
+  const local = Math.min(d.len - 0.05, src0 + Math.max(0, t - a) * rate);
+  if (demoSrc !== d.src) {
+    demoSrc = d.src;
+    v.pause();
+    v.src = d.src;
+    const seek = () => { v.playbackRate = rate; try { v.currentTime = local; } catch (e) {} if (running && !paused) v.play().catch(() => {}); };
+    if (v.readyState >= 2) seek(); else v.addEventListener('loadeddata', seek, { once: true });
+  } else {
+    if (Math.abs(v.playbackRate - rate) > 0.02) v.playbackRate = rate;
+    if (v.readyState >= 2 && Math.abs(v.currentTime - local) > 0.8) { try { v.currentTime = local; } catch (e) {} }
+  }
+  const playing = running && !paused && local < d.len - 0.06;
+  if (playing && v.paused) v.play().catch(() => {});
+  if (!playing && !v.paused) v.pause();
+}
+
+/* ---------- build ---------- */
+const BUILDERS = { open: scOpen, platform: scPlatform, trio: scTrio, factor: scFactor, review: scReview, publish: scPublish, daily: scDaily,
+  deliver: scDeliver, audit: scAudit, gain: scGain, diy: scDiy, secure: scSecure, identity: scIdentity, comply: scComply, bound: scBound,
+  path: scPath, result: scResult, ask: scAsk, close: scClose };
+let chapUp = null;
+function build() {
+  const defs = E('defs', {}, svg);
+  [['arr', C.blue], ['arrB', C.blue], ['arrG', C.grn], ['arrS', C.b1]].forEach(([id, c]) => {
+    const m = E('marker', { id, viewBox: '0 0 10 10', refX: 6, refY: 5, markerWidth: 5, markerHeight: 5, orient: 'auto-start-reverse' }, defs);
+    E('path', { d: 'M0 0L10 5L0 10Z', fill: c }, m);
+  });
+  const pat = E('pattern', { id: 'dots', width: 22, height: 22, patternUnits: 'userSpaceOnUse' }, defs);
+  E('circle', { cx: 2, cy: 2, r: 1.3, fill: '#dde3ec' }, pat);
+  E('rect', { width: 1280, height: 720, fill: C.bg }, svg);
+  E('rect', { x: 0, y: 56, width: 1280, height: 664, fill: 'url(#dots)', opacity: 0.7 }, svg);
+  layer = E('g', {}, svg);
+  chapLayer = E('g', {}, svg);
+  DATA.order.forEach((name) => {
+    const g = E('g', { opacity: 0 }, layer);
+    g.style.display = 'none';
+    S[name] = { g, up: BUILDERS[name](g) };
+  });
+  chapUp = buildChapter();
+  const box = $('#chaps');
+  DATA.chapters.forEach((c, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.innerHTML = (c.no ? `<i>${c.no}</i>` : '') + c.title;
+    b.onclick = () => seek(c.at + 0.01);
+    c.el = b;
+    box.appendChild(b);
+    if (i) { const tk = document.createElement('div'); tk.className = 'tick'; tk.style.left = (100 * c.at / DATA.duration) + '%'; $('#bar').appendChild(tk); }
+  });
+}
+
+/* ---------- playback ---------- */
+const audio = $('#narr');
+let running = false, paused = false, sound = true, clock = 0, lastT = 0, capShown = null, started = false;
+function sceneOpacity(name, t) {
+  const [a, b] = DATA.scenes[name];
+  const first = name === DATA.order[0], last = name === DATA.order[DATA.order.length - 1];
+  const i = first ? 1 : sg(t, a - 0.3, a + 0.3);
+  const o = last ? 1 : 1 - sg(t, b - 0.3, b + 0.3);
+  return Math.min(i, o);
+}
+function frame() {
+  if (!DATA || !chapUp) return;
+  let t = clock;
+  if (running && !paused && sound) { t = audio.currentTime || clock; clock = t; }
+  const tv = started ? t : 10.4;
+  for (const name of DATA.order) {
+    const s = S[name], v = sceneOpacity(name, tv);
+    if (v <= 0.001) { if (s.g.style.display !== 'none') s.g.style.display = 'none'; continue; }
+    if (s.g.style.display === 'none') s.g.style.display = '';
+    op(s.g, v);
+    s.up(tv);
+  }
+  chapUp(tv);
+  syncDemo(t);
+  let ln = null;
+  for (const l of DATA.lines) if (tv >= l.at - 0.05) ln = l;
+  const showCap = started && ln && !ln.chap && tv <= ln.end + 1.0;
+  const txt = showCap ? ln.text : '';
+  if (txt !== capShown) { capShown = txt; if (txt) $('#capText').textContent = txt; $('#cap').classList.toggle('off', !txt); }
+  $('#fill').style.width = (100 * Math.min(1, t / DATA.duration)) + '%';
+  let ci = 0;
+  DATA.chapters.forEach((c, i) => { if (tv >= c.at - 0.01) ci = i; });
+  DATA.chapters.forEach((c, i) => c.el.classList.toggle('on', i === ci && started));
+  if (running && !paused && t >= DATA.duration - 0.05) finish();
+}
+function tick(now) {
+  const dt = Math.min(0.05, (now - lastT) / 1000 || 0);
+  lastT = now;
+  if (running && !paused && !sound) clock += dt;
+  frame();
+  requestAnimationFrame(tick);
+}
+function startRun(withSound, from = 0) {
+  if (!DATA) return;
+  sound = withSound;
+  $('#bSnd').textContent = sound ? '静音' : '开声音';
+  $('#start').style.display = 'none';
+  running = true; paused = false; started = true;
+  clock = from; demoSrc = ''; capShown = null;
+  $('#bPlay').textContent = '暂停';
+  if (sound) {
+    audio.currentTime = from;
+    audio.play().catch(() => { sound = false; $('#bSnd').textContent = '开声音'; });
+  } else { try { audio.pause(); } catch (e) {} }
+}
+function seek(x) {
+  x = Math.max(0, Math.min(DATA.duration - 0.2, x));
+  if (!running) { startRun(true, x); return; }
+  clock = x;
+  if (sound) audio.currentTime = x;
+}
+function setPaused(p) {
+  if (!running) return;
+  paused = p;
+  $('#bPlay').textContent = paused ? '播放' : '暂停';
+  if (sound) { if (paused) audio.pause(); else audio.play().catch(() => {}); }
+}
+function finish() {
+  running = false;
+  try { audio.pause(); } catch (e) {}
+  try { $('#dv').pause(); } catch (e) {}
+  $('#demo').classList.remove('on');
+  demoSrc = '';
+  $('#stT').textContent = '感谢观看';
+  $('#stP').textContent = '期待从一次 POC 开始。也可以继续查看 Posit 官方产品实景。';
+  $('#goSnd').textContent = '↻ 再看一遍';
+  $('#goMute').textContent = '查看产品实景 →';
+  $('#goMute').onclick = () => parent.postMessage({ type: 'posit-deck-go', page: 4 }, '*');
+  $('#start').style.display = 'grid';
+}
+
+$('#goSnd').onclick = () => { $('#goMute').onclick = () => startRun(false); startRun(true); };
+$('#goMute').onclick = () => startRun(false);
+$('#bPlay').onclick = () => { if (!running) startRun(true, clock < DATA.duration - 1 ? clock : 0); else setPaused(!paused); };
+$('#bSnd').onclick = () => {
+  sound = !sound;
+  $('#bSnd').textContent = sound ? '静音' : '开声音';
+  if (!running || paused) return;
+  if (sound) { audio.currentTime = clock; audio.play().catch(() => {}); } else audio.pause();
+};
+$('#bFs').onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) {} };
+$('#bar').onclick = (e) => { const r = $('#bar').getBoundingClientRect(); seek(DATA.duration * (e.clientX - r.left) / r.width); };
+addEventListener('message', (e) => {
+  const m = e.data;
+  if (!m || !DATA) return;
+  if (m.type === 'posit-film' && !m.active && running && !paused) setPaused(true);
+  if (m.type === 'posit-film-seek') {
+    const ch = DATA.chapters.find((c) => c.scene === m.scene);
+    const at = ch ? ch.at + 0.01 : 0;
+    if (running) { seek(at); setPaused(false); } else startRun(true, at);
+  }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === ' ') { e.preventDefault(); if (running) setPaused(!paused); else startRun(true); return; }
+  if (['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', 'PageDown', 'PageUp', 'Home', 'End'].indexOf(e.key) < 0) return;
+  e.preventDefault();
+  parent.postMessage({ type: 'quant-deck-navigate', key: e.key }, '*');
+}, true);
+
+function fit() {
+  const s = Math.min(innerWidth / 1280, innerHeight / 720);
+  $('#stage').style.transform = `translate(${(innerWidth - 1280 * s) / 2}px, ${(innerHeight - 720 * s) / 2}px) scale(${s})`;
+}
+addEventListener('resize', fit);
+fit();
+fetch('./lines.json').then((r) => r.json()).then((d) => {
+  DATA = d;
+  d.lines.forEach((l) => { LN[l.id] = l; });
+  planDemos();
+  build();
+  const qt = new URLSearchParams(location.search).get('t');
+  if (qt !== null) { startRun(false, +qt); setPaused(true); }
+});
+requestAnimationFrame((t) => { lastT = t; tick(t); });
+</script>
+</body>
+</html>
