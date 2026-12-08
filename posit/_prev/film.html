@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Posit 方案讲解</title>
+<style>
+html, body { height:100%; margin:0; background:#071525; overflow:hidden; }
+body { font-family:'Microsoft YaHei','Noto Sans SC',sans-serif; color:#f4f7fb; }
+svg { position:fixed; inset:0; width:100%; height:100%; display:block; }
+#chap, #brand, #cap, #prog, #ctl, #start { position:fixed; z-index:4; }
+#chap { top:22px; left:28px; display:flex; align-items:baseline; gap:12px; }
+#chap b { color:#2ec4b6; font-size:14px; letter-spacing:.16em; font-weight:700; }
+#chap span { font-size:22px; font-weight:700; }
+#brand { top:26px; right:28px; color:#8aa0b5; font-size:14px; letter-spacing:.12em; }
+#cap {
+  left:36px; right:36px; bottom:28px; height:78px;
+  display:flex; align-items:center; justify-content:center;
+  background:rgba(7,21,37,.78); border:1px solid rgba(255,255,255,.14); border-radius:12px;
+}
+#cap p { margin:0; max-width:980px; text-align:center; font-size:22px; line-height:1.35; font-weight:500; }
+#prog { left:0; top:0; height:4px; width:0; background:#2ec4b6; }
+#ctl { top:18px; right:150px; display:flex; gap:8px; }
+button {
+  font:inherit; font-weight:700; font-size:14px; color:#071525; background:#f4f7fb;
+  border:0; border-radius:999px; padding:6px 14px; cursor:pointer;
+}
+#start { inset:0; background:rgba(7,21,37,.72); display:grid; place-items:center; z-index:9; }
+#start .box {
+  width:min(560px, calc(100% - 48px)); background:#0e2c4a; border-radius:18px;
+  padding:32px 36px; text-align:center; box-shadow:0 18px 50px rgba(0,0,0,.28);
+}
+#start h2 { margin:0 0 8px; font-size:28px; font-weight:800; }
+#start p { margin:0 0 20px; color:#c5d4e2; font-size:16px; line-height:1.5; }
+#start .row { display:flex; gap:12px; justify-content:center; }
+#start button.pri { background:#2ec4b6; }
+#demo {
+  position:fixed; z-index:3; display:grid; pointer-events:none; visibility:hidden; opacity:0;
+  transition:opacity .4s linear;
+  grid-template-columns:minmax(200px, 32%) 1fr; gap:22px; align-items:center;
+}
+#demo.on { visibility:visible; opacity:1; background:#071525; }
+.demo-copy b { display:block; font-size:clamp(26px, 3vw, 40px); font-weight:800; letter-spacing:-.02em; }
+.demo-copy p { margin:12px 0 0; color:#9eb0c3; font-size:16px; line-height:1.5; }
+.demo-win { background:#fff; border-radius:14px; overflow:hidden; box-shadow:0 18px 48px rgba(0,0,0,.38); }
+.demo-bar {
+  height:34px; background:#e7eef4; display:flex; align-items:center; gap:6px;
+  padding:0 12px; color:#5c7386; font-size:12px;
+}
+.demo-bar i { width:8px; height:8px; border-radius:50%; display:block; background:#c5d0da; }
+.demo-bar i:nth-child(1) { background:#e85d4c; }
+.demo-bar i:nth-child(2) { background:#f0b429; }
+.demo-bar i:nth-child(3) { background:#3dbe6e; }
+.demo-bar span { margin-left:8px; }
+.demo-win video { display:block; width:100%; aspect-ratio:16/9; background:#0b1c2c; object-fit:contain; }
+</style>
+</head>
+<body>
+<svg id="vis" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Posit 方案讲解"></svg>
+<div id="demo">
+  <div class="demo-copy">
+    <b id="demoTitle"></b>
+    <p id="demoLabel"></p>
+  </div>
+  <div class="demo-win">
+    <div class="demo-bar"><i></i><i></i><i></i><span id="demoBar"></span></div>
+    <video id="demoVid" muted playsinline preload="metadata"></video>
+  </div>
+</div>
+<div id="prog"></div>
+<div id="chap"><b id="chapNo"></b><span id="chapTitle">开场</span></div>
+<div id="brand">明数科技</div>
+<div id="ctl">
+  <button id="bPlay" type="button">暂停</button>
+  <button id="bA" type="button">声音：开</button>
+  <button id="bFs" type="button">全屏</button>
+</div>
+<div id="cap"><p id="capText"></p></div>
+<div id="start">
+  <div class="box">
+    <h2 id="stT">Posit 量化投资解决方案</h2>
+    <p id="stP">旁白用成片原声。讲到三件套、发布权限和登录时，播放 Posit 官网的产品界面。</p>
+    <div class="row">
+      <button class="pri" id="goSnd" type="button">开始播放</button>
+      <button id="goMute" type="button">静音浏览</button>
+    </div>
+  </div>
+</div>
+<audio id="narr" preload="auto" src="./narration.m4a"></audio>
+<script>
+const $ = (s) => document.querySelector(s);
+const NS = 'http://www.w3.org/2000/svg';
+const FF = "'Microsoft YaHei','Noto Sans SC',sans-serif";
+const BG = '#071525', DEEP = '#12304f', TEAL = '#2ec4b6', BLUE = '#3b82f6', GREEN = '#3dbe6e', ORANGE = '#f08a4b', RED = '#e85d4c', PAP = '#f4f7fb', DIM = '#9eb0c3';
+const svg = $('#vis');
+const E = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+const O = (e, v) => e.setAttribute('opacity', v);
+const cl = (x) => x < 0 ? 0 : x > 1 ? 1 : x;
+const sg = (t, a, b) => cl((t - a) / (b - a));
+const eo = (x) => 1 - (1 - x) ** 3;
+const seen = (t, at) => eo(sg(t, at, at + 0.45));
+function txt(p, str, x, y, size, fill, anchor, weight) {
+  const e = E('text', { x, y, fill: fill || PAP, 'font-size': size, 'text-anchor': anchor || 'start', 'font-family': FF, 'font-weight': weight || 700 }, p);
+  e.textContent = str;
+  return e;
+}
+function panel(parent, x, y, w, h, fill) {
+  const g = E('g', { opacity: 0 }, parent);
+  E('rect', { x, y, width: w, height: h, rx: 16, fill }, g);
+  return g;
+}
+
+const CHAP = {
+  intro: ['', '开场'], open: ['', '开场'],
+  ch1: ['01', '产品是什么'], idea: ['01', '产品是什么'], flow: ['01', '产品是什么'],
+  ch2: ['02', '为什么值得用'], pain: ['02', '为什么值得用'], value: ['02', '为什么值得用'],
+  ch3: ['03', '优势在哪里'], why: ['03', '优势在哪里'], security: ['03', '优势在哪里'], bound: ['03', '优势在哪里'],
+  ch4: ['04', '落地与下一步'], path: ['04', '落地与下一步'], result: ['04', '落地与下一步'], ask: ['04', '落地与下一步'], close: ['', '明数科技']
+};
+
+let DATA = null, scenes = {}, hold = 'intro', demoSrc = '', demoFade = 0;
+const DEMOS = [
+  { seg:'idea', from:3, to:['idea', 4], src:'demo/wb-ides.mp4', len:8.3, title:'Workbench', label:'打开浏览器新建会话，在 RStudio、VS Code、Jupyter、Positron 之间选择。', bar:'posit.co · Workbench 新建会话' },
+  { seg:'idea', from:4, to:['idea', 5], src:'demo/cn-list.mp4', len:9.8, title:'Connect', label:'报告、看板和接口发布之后，出现在同一个内容目录里。', bar:'posit.co · Connect 已发布内容' },
+  { seg:'idea', from:5, end:'idea', src:'demo/ppm-repro.mp4', len:9.3, title:'Package Manager', label:'按日期快照锁定包版本，环境可以回到当时那一天。', bar:'posit.co · 按日期复现环境' },
+  { seg:'flow', from:5, end:'flow', src:'demo/cn-share.mp4', len:8.4, title:'Connect', label:'访问权限按人和组设置，看板只对授权的人开放。', bar:'posit.co · Connect 访问权限' },
+  { seg:'security', from:2, to:['security', 3], src:'demo/wb-auth.mp4', len:12.8, fromSrc:3.2, span:4, title:'Workbench', label:'工作台沿用公司现有的单点登录，不用另建一套账号。', bar:'posit.co · 统一身份登录' }
+];
+const audio = $('#narr');
+let running = false, paused = false, sound = true, clock = 0, lastT = 0, capShown = '';
+
+function at(seg, i) {
+  const ln = DATA.lines.find((l) => l.seg === seg && l.i === i);
+  return ln ? ln.at : 0;
+}
+
+function build() {
+  E('rect', { width: 1280, height: 720, fill: BG }, svg);
+  const defs = E('defs', {}, svg);
+  const grad = E('linearGradient', { id: 'bg', x1: 0, y1: 0, x2: 1, y2: 1 }, defs);
+  E('stop', { offset: '0%', 'stop-color': '#071525' }, grad);
+  E('stop', { offset: '100%', 'stop-color': '#12304f' }, grad);
+  svg.querySelector('rect').setAttribute('fill', 'url(#bg)');
+  [BLUE, TEAL, GREEN, ORANGE].forEach((c, i) => E('rect', { x: i * 320, y: 712, width: 320, height: 8, fill: c }, svg));
+
+  scenes.intro = sceneIntro();
+  scenes.open = sceneOpen();
+  scenes.ch1 = sceneChapter('01', '产品是什么', '平台、三件套，和一个新因子');
+  scenes.idea = sceneIdea();
+  scenes.flow = sceneFlow();
+  scenes.ch2 = sceneChapter('02', '为什么值得用', '从贵司的日常算起');
+  scenes.pain = scenePain();
+  scenes.value = sceneValue();
+  scenes.ch3 = sceneChapter('03', '优势在哪里', '相对自己搭建，以及安全边界');
+  scenes.why = sceneWhy();
+  scenes.security = sceneSecurity();
+  scenes.bound = sceneBound();
+  scenes.ch4 = sceneChapter('04', '落地与下一步', '每一步都可以停下来看效果');
+  scenes.path = scenePath();
+  scenes.result = sceneResult();
+  scenes.ask = sceneAsk();
+  scenes.close = sceneClose();
+}
+
+function sceneIntro() {
+  const g = E('g', {}, svg);
+  txt(g, 'Posit', 120, 250, 84, PAP, 'start', 800);
+  txt(g, '企业级数据科学平台', 120, 330, 40, '#d7e4ef', 'start', 700);
+  txt(g, '赋能量化投资全流程', 120, 390, 26, TEAL, 'start', 600);
+  txt(g, '从因子研究到生产部署 · 安全、合规、可复现', 120, 450, 20, DIM, 'start', 500);
+  let d = '';
+  [40, 10, 55, 5, 48, -8, 36, -20, 22, -36].forEach((y, i) => { d += (i ? 'L' : 'M') + (760 + i * 46) + ' ' + (430 - y); });
+  const line = E('path', { d, fill: 'none', stroke: TEAL, 'stroke-width': 5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, g);
+  return { g, up(t) {
+    const L = line._L || (line._L = line.getTotalLength());
+    const p = seen(t, 0.6);
+    line.style.strokeDasharray = L + ' ' + L;
+    line.style.strokeDashoffset = String(L * (1 - p));
+  } };
+}
+
+function sceneOpen() {
+  const g = E('g', {}, svg);
+  const rows = [
+    ['它是什么', 0],
+    ['为什么值得用', 1],
+    ['优势在哪里', 2]
+  ].map((r, i) => {
+    const y = 168 + i * 150;
+    const card = panel(g, 180, y, 920, 120, DEEP);
+    txt(card, String(i + 1).padStart(2, '0'), 220, y + 74, 28, TEAL);
+    txt(card, r[0], 300, y + 74, 36, PAP);
+    return { card, i: r[1] };
+  });
+  return { g, up(t) { rows.forEach((r) => O(r.card, seen(t, at('open', r.i)))); } };
+}
+
+function sceneChapter(no, title, sub) {
+  const g = E('g', {}, svg);
+  txt(g, no, 160, 340, 120, TEAL, 'start', 800);
+  txt(g, title, 430, 300, 54, PAP, 'start', 800);
+  txt(g, sub, 430, 370, 24, DIM, 'start', 500);
+  return { g, up() {} };
+}
+
+function sceneIdea() {
+  const g = E('g', {}, svg);
+  const lead = panel(g, 80, 110, 1120, 72, DEEP);
+  txt(lead, '部署在内网，覆盖从因子研究到成果投产', 110, 156, 26, PAP);
+  const cols = [
+    ['Workbench', '研究工作台', '浏览器里就是统一环境', BLUE, 3],
+    ['Connect', '发布平台', '报告、看板、接口，定时推送', TEAL, 4],
+    ['Package Manager', '包与环境', '来源可查，环境可回溯', ORANGE, 5]
+  ].map((c, i) => {
+    const x = 80 + i * 390;
+    const card = panel(g, x, 220, 360, 360, c[3]);
+    txt(card, c[1], x + 28, 300, 22, '#071525');
+    txt(card, c[0], x + 28, 360, 28, '#071525');
+    txt(card, c[2], x + 28, 450, 20, '#f7fbff', 'start', 500);
+    return { card, i: c[4] };
+  });
+  return { g, up(t) {
+    O(lead, seen(t, at('idea', 0)));
+    cols.forEach((c) => O(c.card, seen(t, at('idea', c.i))));
+  } };
+}
+
+function sceneFlow() {
+  const g = E('g', {}, svg);
+  txt(g, '一个新因子', 80, 128, 32, PAP);
+  const steps = [
+    ['写好因子', 1],
+    ['集群并行', 2],
+    ['报告 · Git · 快照', 3],
+    ['原样还原', 4],
+    ['盘后发布', 5]
+  ].map((s, i) => {
+    const y = 168 + i * 78;
+    const card = panel(g, 80, y, 1120, 68, i % 2 ? DEEP : '#0e3458');
+    txt(card, String(i + 1).padStart(2, '0'), 110, y + 44, 20, TEAL);
+    txt(card, s[0], 180, y + 44, 26, PAP);
+    return { card, i: s[1] };
+  });
+  return { g, up(t) { steps.forEach((s) => O(s.card, seen(t, at('flow', s.i)))); } };
+}
+
+function scenePain() {
+  const g = E('g', {}, svg);
+  const rows = [
+    ['头几天在搭环境', '账号开通就能开工', 1, 2],
+    ['等 IT 重写，窗口过去', '研究员自己发布', 3, 5],
+    ['审计要问哪版代码', '服务器上调出来就能看', 6, 8]
+  ].map((r, i) => {
+    const y = 108 + i * 155;
+    const a = panel(g, 70, y, 520, 130, '#3a2a32');
+    const b = panel(g, 690, y, 520, 130, '#0e3d45');
+    txt(a, r[0], 100, y + 76, 26, '#f2d6d2');
+    txt(b, r[1], 720, y + 76, 26, TEAL);
+    return { a, b, ia: r[2], ib: r[3] };
+  });
+  return { g, up(t) {
+    rows.forEach((r) => { O(r.a, seen(t, at('pain', r.ia))); O(r.b, seen(t, at('pain', r.ib))); });
+  } };
+}
+
+function sceneValue() {
+  const g = E('g', {}, svg);
+  const cols = [
+    ['研究员', '少折腾环境，少等交付', BLUE, 0],
+    ['管理层', '人走了，研究还在', TEAL, 1],
+    ['IT 与合规', '账号、权限、日志是现成的', ORANGE, 2]
+  ].map((c, i) => {
+    const x = 80 + i * 390;
+    const card = panel(g, x, 180, 360, 320, DEEP);
+    E('rect', { x, y: 180, width: 360, height: 8, fill: c[2] }, card);
+    txt(card, c[0], x + 28, 280, 32, PAP);
+    txt(card, c[1], x + 28, 360, 22, DIM, 'start', 500);
+    return { card, i: c[3] };
+  });
+  return { g, up(t) { cols.forEach((c) => O(c.card, seen(t, at('value', c.i)))); } };
+}
+
+function sceneWhy() {
+  const g = E('g', {}, svg);
+  const left = panel(g, 70, 150, 540, 400, DEEP);
+  const right = panel(g, 670, 150, 540, 400, '#0e3d45');
+  txt(left, '自己搭建', 100, 240, 32, PAP);
+  txt(left, '认证、审计、发布、包管理', 100, 320, 22, DIM, 'start', 500);
+  txt(left, '都要自己集成，长期自己运维', 100, 364, 22, DIM, 'start', 500);
+  txt(right, '标准产品', 700, 240, 32, TEAL);
+  txt(right, '这些做成产品能力', 700, 320, 22, PAP, 'start', 500);
+  txt(right, '由原厂负责', 700, 364, 22, PAP, 'start', 500);
+  return { g, up(t) { O(left, seen(t, at('why', 0))); O(right, seen(t, at('why', 3))); } };
+}
+
+function sceneSecurity() {
+  const g = E('g', {}, svg);
+  const rows = [
+    ['机房或私有云，数据、代码、模型不出内网', 1],
+    ['对接现有账号，权限到每个人、每份报告', 2],
+    ['操作留痕，能接进日志审计平台', 3],
+    ['对照等保提供技术支撑，认定在贵司体系', 4]
+  ].map((r, i) => {
+    const y = 130 + i * 110;
+    const card = panel(g, 120, y, 1040, 80, DEEP);
+    txt(card, r[0], 156, y + 50, 24, PAP);
+    return { card, i: r[1] };
+  });
+  return { g, up(t) { rows.forEach((r) => O(r.card, seen(t, at('security', r.i)))); } };
+}
+
+function sceneBound() {
+  const g = E('g', {}, svg);
+  const a = panel(g, 70, 180, 540, 320, '#0e3d45');
+  const b = panel(g, 670, 180, 540, 320, DEEP);
+  txt(a, '平台负责', 100, 280, 28, TEAL);
+  txt(a, '投研产出：信号和报告', 100, 360, 26, PAP, 'start', 500);
+  txt(b, '不替代', 700, 280, 28, ORANGE);
+  txt(b, '交易执行，以及 OMS、EMS', 700, 360, 26, PAP, 'start', 500);
+  return { g, up(t) { O(a, seen(t, at('bound', 1))); O(b, seen(t, at('bound', 2))); } };
+}
+
+function scenePath() {
+  const g = E('g', {}, svg);
+  const steps = [
+    ['第一步', 'POC · 两到四周', '一两个真实因子，用贵司的数据', BLUE, 1],
+    ['第二步', '试点 · 一到三个月', '第一批日报和看板上线', TEAL, 3],
+    ['第三步', '推广', '金工、风控、资产配置', ORANGE, 4]
+  ].map((s, i) => {
+    const x = 70 + i * 400;
+    const card = panel(g, x, 150, 370, 300, DEEP);
+    txt(card, s[0], x + 28, 230, 20, TEAL);
+    txt(card, s[1], x + 28, 290, 28, PAP);
+    txt(card, s[2], x + 28, 360, 18, DIM, 'start', 500);
+    return { card, i: s[4] };
+  });
+  const note = panel(g, 70, 480, 1140, 80, '#0e3458');
+  txt(note, '部署、培训、技术支持，全程有人跟着', 100, 530, 24, PAP);
+  return { g, up(t) {
+    steps.forEach((s) => O(s.card, seen(t, at('path', s.i))));
+    O(note, seen(t, at('path', 5)));
+  } };
+}
+
+function sceneResult() {
+  const g = E('g', {}, svg);
+  const a = panel(g, 160, 180, 960, 180, DEEP);
+  txt(a, '策略投产：按周  →  按天', 220, 285, 40, PAP);
+  const b = panel(g, 160, 400, 960, 100, '#0e3458');
+  txt(b, '典型客户场景的效果，具体以 POC 评估为准', 220, 462, 24, TEAL);
+  return { g, up(t) { O(a, seen(t, at('result', 0))); O(b, seen(t, at('result', 1))); } };
+}
+
+function sceneAsk() {
+  const g = E('g', {}, svg);
+  txt(g, '下次请 IT 的同事一起', 80, 160, 36, PAP);
+  const items = [
+    ['部署架构', 1],
+    ['账号对接', 1],
+    ['安全审计', 1]
+  ].map((s, i) => {
+    const y = 210 + i * 130;
+    const card = panel(g, 80, y, 1120, 100, DEEP);
+    txt(card, s[0], 120, y + 62, 30, PAP);
+    return { card, i: s[1] };
+  });
+  return { g, up(t) { items.forEach((s) => O(s.card, seen(t, at('ask', s.i)))); } };
+}
+
+function sceneClose() {
+  const g = E('g', {}, svg);
+  txt(g, '明数科技', 120, 300, 64, PAP, 'start', 800);
+  txt(g, '期待从一次 POC 开始', 120, 380, 32, TEAL, 'start', 600);
+  return { g, up() {} };
+}
+
+function segAt(t) {
+  const segs = DATA.segments;
+  for (const k of Object.keys(segs)) {
+    const a = segs[k][0], b = segs[k][1];
+    if (t >= a && t < b) { hold = k; return k; }
+  }
+  return hold;
+}
+
+function demoEnd(d) {
+  if (d.end) return DATA.segments[d.end][1];
+  return at(d.to[0], d.to[1]);
+}
+function activeDemo(t) {
+  for (const d of DEMOS) {
+    const a = at(d.seg, d.from), b = demoEnd(d);
+    if (t >= a && t < b) return { ...d, start: a, stop: b };
+  }
+  return null;
+}
+function placeDemo() {
+  const el = $('#demo');
+  el.style.left = '4vw';
+  el.style.right = '4vw';
+  el.style.top = '84px';
+  el.style.bottom = '118px';
+}
+function syncDemo(t) {
+  const d = running ? activeDemo(t) : null;
+  const el = $('#demo');
+  const v = $('#demoVid');
+  if (!d) {
+    el.classList.remove('on');
+    if (!v.paused) v.pause();
+    return;
+  }
+  el.classList.add('on');
+  placeDemo();
+  if ($('#demoTitle').textContent !== d.title) $('#demoTitle').textContent = d.title;
+  if ($('#demoLabel').textContent !== d.label) $('#demoLabel').textContent = d.label;
+  if ($('#demoBar').textContent !== d.bar) $('#demoBar').textContent = d.bar;
+  const win = Math.max(0.4, d.stop - d.start);
+  const src0 = d.fromSrc || 0;
+  const span = d.span || (d.len - src0);
+  const rate = d.span ? Math.min(1.25, Math.max(0.55, span / win)) : (span > win ? Math.min(1.25, span / win) : 1);
+  const local = Math.min(d.len - 0.05, src0 + Math.max(0, t - d.start) * rate);
+  if (demoSrc !== d.src) {
+    demoSrc = d.src;
+    v.pause();
+    v.src = d.src;
+    const seek = () => {
+      v.playbackRate = rate;
+      try { v.currentTime = local; } catch (e) {}
+      if (running && !paused) v.play().catch(() => {});
+    };
+    if (v.readyState >= 2) seek();
+    else v.addEventListener('loadeddata', seek, { once: true });
+  } else {
+    if (Math.abs(v.playbackRate - rate) > 0.02) v.playbackRate = rate;
+    if (v.readyState >= 2 && Math.abs(v.currentTime - local) > 1.2) {
+      try { v.currentTime = local; } catch (e) {}
+    }
+  }
+  const playing = running && !paused;
+  if (playing && v.paused) v.play().catch(() => {});
+  if (!playing && !v.paused) v.pause();
+}
+function frame(dt) {
+  if (!DATA || !scenes.intro) return;
+  let t = clock;
+  if (sound && running && !paused) { t = audio.currentTime || clock; clock = t; }
+  const name = segAt(Math.min(t, DATA.duration));
+  const demo = running ? activeDemo(t) : null;
+  Object.keys(scenes).forEach((k) => {
+    const s = scenes[k];
+    const target = k === name && !demo ? 1 : 0;
+    s.v = s.v == null ? target : s.v + (target - s.v) * (1 - Math.exp(-dt * 8));
+    if (demo) s.v = target;
+    O(s.g, s.v < 0.01 ? 0 : s.v);
+    if (s.v > 0.01) s.up(t);
+  });
+  syncDemo(t);
+  const chap = CHAP[name] || ['', ''];
+  if ($('#chapNo').textContent !== chap[0]) $('#chapNo').textContent = chap[0];
+  if ($('#chapTitle').textContent !== chap[1]) $('#chapTitle').textContent = chap[1];
+  let text = '';
+  for (const ln of DATA.lines) if (t >= ln.at - 0.02) text = ln.text;
+  if (text !== capShown) { capShown = text; $('#capText').textContent = text; }
+  $('#prog').style.width = (100 * Math.min(1, t / DATA.duration)) + '%';
+  if (running && t >= DATA.duration - 0.15) finish();
+}
+
+function finish() {
+  running = false;
+  try { audio.pause(); } catch (e) {}
+  try { $('#demoVid').pause(); } catch (e) {}
+  $('#demo').classList.remove('on');
+  demoSrc = '';
+  $('#stT').textContent = '讲完了';
+  $('#stP').textContent = '从产品、价值、优势讲到落地。可以再看一遍。';
+  $('#goSnd').textContent = '再听一遍';
+  $('#goMute').textContent = '静音再看';
+  $('#start').style.display = 'grid';
+}
+
+function tick(now) {
+  const dt = Math.min(0.05, (now - lastT) / 1000 || 0);
+  lastT = now;
+  if (running && !paused && !sound) clock += dt;
+  frame(dt);
+  requestAnimationFrame(tick);
+}
+
+function startRun(withSound) {
+  if (!DATA) return;
+  sound = withSound;
+  $('#bA').textContent = '声音：' + (sound ? '开' : '关');
+  $('#start').style.display = 'none';
+  running = true;
+  paused = false;
+  clock = 0;
+  hold = 'intro';
+  capShown = '';
+  demoSrc = '';
+  $('#bPlay').textContent = '暂停';
+  $('#capText').textContent = '';
+  if (sound) {
+    audio.currentTime = 0;
+    audio.play().catch(() => { sound = false; $('#bA').textContent = '声音：关'; });
+  } else {
+    try { audio.pause(); } catch (e) {}
+  }
+}
+
+$('#goSnd').onclick = () => startRun(true);
+$('#goMute').onclick = () => startRun(false);
+$('#bPlay').onclick = () => {
+  if (!running) return;
+  paused = !paused;
+  $('#bPlay').textContent = paused ? '播放' : '暂停';
+  if (sound) { if (paused) audio.pause(); else audio.play(); }
+};
+$('#bA').onclick = () => {
+  sound = !sound;
+  $('#bA').textContent = '声音：' + (sound ? '开' : '关');
+  if (!running || paused) return;
+  if (sound) { audio.currentTime = clock; audio.play(); }
+  else audio.pause();
+};
+$('#bFs').onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) {} };
+addEventListener('message', (e) => {
+  if (!e.data || e.data.type !== 'posit-film') return;
+  if (!e.data.active) {
+    if (running && !paused) { paused = true; $('#bPlay').textContent = '播放'; if (sound) audio.pause(); }
+  }
+});
+fetch('./lines.json').then((r) => r.json()).then((d) => { DATA = d; build(); });
+requestAnimationFrame((t) => { lastT = t; tick(t); });
+</script>
+<script>
+document.addEventListener('keydown', function (e) {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','PageDown','PageUp','Home','End'].indexOf(e.key) < 0) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  parent.postMessage({ type: 'quant-deck-navigate', key: e.key }, '*');
+}, true);
+</script>
+</body>
+</html>
