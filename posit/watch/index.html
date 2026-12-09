@@ -6,13 +6,11 @@
 <title>明数科技 × Posit · 量化投资解决方案</title>
 <style>
 :root {
-  --navy:#213d4f; --blue:#447099; --ink:#17212b; --muted:#5e6b78;
-  --bg:#f6f7fb; --line:#e3e7ee;
+  --navy:#213d4f; --blue:#447099; --muted:#5e6b78; --bg:#f6f7fb; --line:#e3e7ee;
   --ff:'PingFang SC','Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif;
 }
 * { box-sizing:border-box; }
 html, body { margin:0; background:var(--bg); color:var(--navy); font-family:var(--ff); }
-body { min-height:100vh; }
 .wrap { width:min(960px, calc(100% - 32px)); margin:0 auto; padding:28px 0 48px; }
 .head { display:flex; align-items:center; gap:12px; margin-bottom:18px; }
 .head img { height:34px; width:auto; display:block; }
@@ -20,37 +18,37 @@ body { min-height:100vh; }
 h1 { margin:0 0 6px; font-size:clamp(22px, 3vw, 32px); line-height:1.25; font-weight:800; }
 .lede { margin:0 0 16px; color:var(--muted); font-size:15px; line-height:1.6; }
 .stage { position:relative; background:#e4e8ef; border-radius:16px; overflow:hidden; box-shadow:0 18px 50px rgba(23,33,43,.12); }
-video, .end { display:block; width:100%; height:auto; background:#f6f7fb; }
+video, .end { display:block; width:100%; height:auto; background:#f6f7fb; vertical-align:top; }
 .end { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
 .play {
-  position:absolute; inset:0; margin:auto; width:84px; height:84px; border:0; border-radius:50%;
-  background:var(--blue); color:#fff; cursor:pointer; box-shadow:0 10px 28px rgba(68,112,153,.35);
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+  min-width:96px; height:96px; padding:0 18px; border:0; border-radius:48px;
+  background:var(--blue); color:#fff; cursor:pointer; font:700 16px var(--ff);
+  box-shadow:0 10px 28px rgba(68,112,153,.35);
 }
-.play:hover { filter:brightness(1.06); }
+.play:disabled { cursor:progress; }
 .actions { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-top:16px; }
 .actions a, .actions button {
   font:700 15px var(--ff); text-decoration:none; border-radius:10px; padding:11px 18px; cursor:pointer;
 }
-.hd { background:var(--navy); color:#fff; }
-.again { background:#fff; color:var(--navy); border:1.5px solid var(--navy); }
-.again[hidden] { display:none; }
+.hd { background:#fff; color:var(--navy); border:1.5px solid var(--navy); }
+.again { background:var(--navy); color:#fff; border:0; }
+.again[hidden], .play[hidden] { display:none; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="head"><img src="../logo.svg" alt="明数科技 MSTECH.AI"><span>量化投资解决方案</span></div>
   <h1>Posit 量化投资解决方案</h1>
-  <p class="lede">约 4 分钟，带旁白。手机直接播放；需要更清晰的画面，可下载高清版。</p>
+  <p class="lede">约 4 分钟，带旁白。点播放后会先在本页加载，加载完直接播出。</p>
   <div class="stage">
-    <video id="film" playsinline webkit-playsinline x5-playsinline x5-video-player-type="h5" x5-video-player-fullscreen="false" preload="metadata" poster="poster.jpg" src="play.mp4"></video>
+    <video id="film" playsinline webkit-playsinline x5-playsinline x5-video-player-type="h5-page" poster="poster.jpg" preload="none"></video>
     <img class="end" id="end" alt="" hidden src="end.jpg">
-    <button class="play" id="play" type="button" aria-label="播放">
-      <svg width="28" height="32" viewBox="0 0 28 32" aria-hidden="true"><path d="M2 1.5v29l24-14.5z" fill="#fff"/></svg>
-    </button>
+    <button class="play" id="play" type="button">播放</button>
   </div>
   <div class="actions">
-    <a class="hd" href="hd.mp4" download="明数-Posit-方案讲解.mp4">下载高清版</a>
     <button class="again" id="again" type="button" hidden>再看一遍</button>
+    <a class="hd" href="hd.mp4" download="明数-Posit-方案讲解.mp4">下载高清版</a>
   </div>
 </div>
 <script>
@@ -58,15 +56,51 @@ const film = document.querySelector('#film');
 const play = document.querySelector('#play');
 const end = document.querySelector('#end');
 const again = document.querySelector('#again');
+let ready = null;
+
+function load() {
+  if (ready) return ready;
+  play.disabled = true;
+  play.textContent = '0%';
+  ready = fetch('play.mp4').then(async (res) => {
+    if (!res.ok || !res.body) throw new Error('load');
+    const total = Number(res.headers.get('content-length')) || 0;
+    const reader = res.body.getReader();
+    const chunks = [];
+    let got = 0;
+    while (true) {
+      const step = await reader.read();
+      if (step.done) break;
+      chunks.push(step.value);
+      got += step.value.byteLength;
+      if (total) play.textContent = Math.min(99, Math.round(got / total * 100)) + '%';
+    }
+    film.src = URL.createObjectURL(new Blob(chunks, { type: 'video/mp4' }));
+    film.load();
+    return film.src;
+  }).catch(() => {
+    ready = null;
+    play.disabled = false;
+    play.hidden = false;
+    play.textContent = '重试';
+    throw new Error('load');
+  });
+  return ready;
+}
+
 function start() {
   end.hidden = true;
   again.hidden = true;
   film.controls = true;
   play.hidden = true;
   const go = film.play();
-  if (go) go.catch(() => { play.hidden = false; });
+  if (go) go.catch(() => { play.hidden = false; play.disabled = false; play.textContent = '开始播放'; });
 }
-play.onclick = () => { if (film.currentTime > 1) film.currentTime = 0; start(); };
+
+play.onclick = () => {
+  if (film.currentTime > 1 && film.src) film.currentTime = 0;
+  load().then(start).catch(() => {});
+};
 again.onclick = () => { film.currentTime = 0; start(); };
 film.addEventListener('ended', () => {
   film.controls = false;
